@@ -20,7 +20,7 @@ The cycles began on 24 December 2026.
 | `tools/` | Scripts that fetch sources, build, make the calendar and test |
 
 To view it on your computer, run `python3 -m http.server -d docs` and open http://localhost:8000.
-To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`, `/docs`.
+To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`. Either folder works: `/docs` serves the site directly, and the root folder forwards to it.
 
 ## Adding a week
 
