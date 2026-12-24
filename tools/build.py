@@ -104,7 +104,7 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
     for blk in re.split(r'(?m)^@ ',open(f).read())[1:]:
       head,*ls=blk.strip().split('\n');d,kind=head.split();o={'body':[],'w':[]}
       for l in ls:
-        m=re.match(r'([TIQESPW]): (.*)',l)
+        m=re.match(r'([TIQESPWV]): (.*)',l)
         if m:
           a,v=m.groups()
           if a=='W': o['w'].append([x.strip() for x in v.split(' = ',1)])
@@ -120,6 +120,9 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
         idx=(__import__('datetime').date.fromisoformat(d)-__import__('datetime').date(2026,12,24)).days
         if he not in ta[idx]['he']: print('TANYA QUOTE NOT IN HALF',d);bad+=1
         o['q']=he;o['e']=fix(TE[k0][''][c-1][p-1])
+      elif kind=='sleep': # bedtime read: Q is a verse, ps.chapter.verse (Tehillim) or pr.chapter.verse (Mishlei)
+        bk,c,v=o['q'].split('.');x=cl(ld(bk+'_he.json')[int(c)-1][int(v)-1]).split('׃')[0].replace('\u05be',' ')
+        o['q']=re.sub('[\u0591-\u05af\u05bd\u05bf\u05c0\u034f\u200d]','',x).replace('\u05c7','\u05b8');o['q']=re.sub(r'י[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*ו[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*','ה׳',o['q'])
       elif norm(o['q']) not in srctext(o['s']): print('QUOTE NOT FOUND',d,kind,o['q']);bad+=1
       sm=lambda t:re.sub(r'"','\u201d',re.sub(r"(^|[\s(\u2014\u201c])'(?=\w)",'\\1\u2018',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t))).replace("'",'\u2019')
       for r in 'tip'+('e' if 's' in o else ''): o[r]=sm(o[r]) if r in o else ''

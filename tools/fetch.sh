@@ -17,3 +17,6 @@ g dg_he.json "Other%20Chasidut%20Works/Degel%20Machaneh%20Ephraim/Hebrew/merged.
 g mh_he.json "Izhbitz/Mei%20HaShiloach/Hebrew/merged.json"
 g to_he.json "Chabad/Torah%20Ohr/Hebrew/merged.json"
 g pt_he.json "R%27%20Tzadok%20HaKohen/Peri%20Tzadik/Hebrew/merged.json"
+# Verses for the bedtime reads
+g ps_he.json "../Tanakh/Writings/Psalms/Hebrew/merged.json"
+g pr_he.json "../Tanakh/Writings/Proverbs/Hebrew/merged.json"

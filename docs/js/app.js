@@ -13,7 +13,7 @@ const cache = {};
 const load = u => cache[u] ??= fetch(u, {cache:'no-cache'}).then(r => { if (!r.ok) throw Error(u); return r.json(); }).catch(e => { delete cache[u]; throw e; });
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem('dc-' + k); localStorage.setItem('dc-' + k, v); } catch { return null; } };
 
-const HASH = {'likutei-moharan':'lm', tanya:'tanya', parsha:'parsha', festival:'fest'};
+const HASH = {'likutei-moharan':'lm', tanya:'tanya', parsha:'parsha', festival:'fest', bedtime:'sleep'};
 const slug = k => Object.keys(HASH).find(h => HASH[h] === k);
 let cal, last, day, tab = HASH[location.hash.slice(1)] || 'lm', turn = 0;
 
@@ -43,6 +43,7 @@ async function dayData(date) {
      ref:`${ta.ref}, ${ta.half === 1 ? 'first' : 'second'} half`, src:ta.ref, s:s.tanya, secs:[{he:ta.he, en:ta.en}], credit:'English: Kehot Publication Society (CC BY-NC), via Sefaria'},
     {k:'parsha', he:'פרשת ' + c[3], en:'Parsha', sub:c[2], ref:'Parashat ' + c[2], s:s.parsha}]};
   if (c[5]) out.sheets.push({k:'fest', he:c[6], en:'Festival', sub:c[5], ref:`${c[5]}, ${c[7] > date ? 'on ' + long(c[7]).replace(/ \d{4}$/, '') : 'today'}`, s:s.fest});
+  out.sheets.push({k:'sleep', he:'לילה טוב', en:'Bedtime', sub:'Read in bed', ref:'A quiet read for tonight', s:s.sleep});
   for (const x of out.sheets) if (x.s?.n) {
     if (x.secs) x.secs.forEach(t => { t.runs = t.en.map((p, j) => weave(p, x.s.n[x.k === 'lm' ? `${t.no}.${t.at[j]}` : `${j + 1}`] || [])); });
     else x.eRuns = weave(x.s.e, x.s.n.E);
@@ -59,11 +60,16 @@ function weave(text, notes) {
   return out;
 }
 const wovenHTML = runs => runs.map((r, i) => (i && !/^[,.;:]/.test(r.t) ? ' ' : '') + (r.b ? `<b>${esc(r.t)}</b>` : `<span class="note-in">${esc(r.t)}</span>`)).join('');
-const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', fest:'#5b2a7a'};
+const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', fest:'#5b2a7a', sleep:'#2c3a55'};
 
 function sheetHTML(x) {
   const s = x.s, text = x.secs;
   let h = '';
+  if (s && x.k === 'sleep') return `<article class="sleep"><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
+    ${s.body.map(b => `<p>${esc(b.p)}</p>`).join('')}
+    <p class="hush">${esc(s.p)}</p>
+    <blockquote><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(s.v)}</cite></blockquote>
+    <p class="from">${esc(s.s)}</p></article>`;
   if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
     ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Read the text with explanations inside' : 'Go to the full text in Hebrew and English'}</a>` : ''}
     ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
@@ -91,6 +97,7 @@ async function draw() {
   if (me !== turn) return;
   const cur = data.sheets.find(x => x.k === tab) || data.sheets[0];
   $('shelf').innerHTML = data.sheets.map(x => `<button type="button" class="book" id="book-${x.k}" data-k="${x.k}" style="--c:${COLORS[x.k]}" aria-current="${x === cur}" aria-label="${esc(x.en + ', ' + x.sub)}"><span><b lang="he">${esc(x.he)}</b><small>${esc(x.sub)}</small></span></button>`).join('');
+  document.body.classList.toggle('night', cur.k === 'sleep');
   $('main').innerHTML = sheetHTML(cur);
 }
 const go = d => { day = d < START ? START : d > last ? last : d; draw(); };

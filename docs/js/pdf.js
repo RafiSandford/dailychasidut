@@ -71,7 +71,15 @@ async function makePDF(days, full, progress) {
     await page();
     const s = x.s;
     y += 3; put(x.he, W - M, y + 6, {size: 20, he: 1, weight: 700, color: wine}); put(x.ref, M, y + 5.5, {size: 11, weight: 600, color: wine}); y += 11;
-    if (s) {
+    if (s && x.k === 'sleep') {
+      await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2.5);
+      await para(s.i, {size: 12, italic: 1}, M, W - 2 * M, 5);
+      for (const b of s.body) await para(b.p, {size: 12, lead: 1.5}, M + 8, W - 2 * M - 16, 2.4);
+      await para(s.p, {size: 12, italic: 1, lead: 1.5, keep: 4}, M + 8, W - 2 * M - 16, 5);
+      await para(s.q, {size: 14, he: 1, lead: 1.5}, M + 8, W - 2 * M - 16, 1);
+      await para(`${s.e} (${s.v})`, {size: 10.5}, M + 8, W - 2 * M - 16, 4);
+      await para(s.s, {size: 8.5, color: soft}, M + 8, W - 2 * M - 16);
+    } else if (s) {
       await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2.5);
       await para(s.i, {size: 11.5, italic: 1}, M, W - 2 * M, 4);
       await box([[s.q, {size: 14, he: 1, lead: 1.45}], [x.eRuns || s.e, {size: 10}], [s.s || x.src, {size: 8.5, color: soft}]], '#eef2f9');
