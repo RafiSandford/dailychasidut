@@ -121,4 +121,8 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
   print(batch,{d:list(v) for d,v in days.items()}, {k:round(sum(len(' '.join(x.get('p','') for x in v[k]['body']).split()) for v in days.values() if k in v)/max(1,sum(k in v for v in days.values()))) for k in('lm','tanya','parsha','fest')})
 batches=sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT+'sheets/20*.json'))
 json.dump(batches,open(OUT+'sheets/index.json','w'))
+# ---- stamp the page with a version, so that browsers never mix old and new files
+import hashlib
+v=hashlib.sha256(b''.join(open(OUT+f,'rb').read() for f in ('css/site.css','js/pdf.js','js/app.js'))).hexdigest()[:10]
+page=re.sub(r'\?v=\w+','?v='+v,open(OUT+'index.html').read());open(OUT+'index.html','w').write(page)
 print('bad',bad)

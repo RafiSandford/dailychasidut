@@ -10,7 +10,7 @@ const plus = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return iso(
 const dayNo = s => Math.round((D(s) - D(START)) / 864e5);
 const long = s => D(s).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 const cache = {};
-const load = u => cache[u] ??= fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json(); }).catch(e => { delete cache[u]; throw e; });
+const load = u => cache[u] ??= fetch(u, {cache:'no-cache'}).then(r => { if (!r.ok) throw Error(u); return r.json(); }).catch(e => { delete cache[u]; throw e; });
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem('dc-' + k); localStorage.setItem('dc-' + k, v); } catch { return null; } };
 
 const HASH = {'likutei-moharan':'lm', tanya:'tanya', parsha:'parsha', festival:'fest'};
@@ -59,7 +59,7 @@ function sheetHTML(x) {
   const s = x.s, text = x.secs;
   let h = '';
   if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
-    ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Go to the full text, with explanations inside it' : 'Go to the full text in Hebrew and English'}</a>` : ''}
+    ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Read the text with explanations inside' : 'Go to the full text in Hebrew and English'}</a>` : ''}
     ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
     <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${x.eRuns ? wovenHTML(x.eRuns) : esc(s.e)}</p><cite>${esc(s.s || x.src)}</cite></blockquote>
     <div class="do"><h3>To do today</h3><p>${esc(s.p)}</p></div>
@@ -130,6 +130,18 @@ $('pdf').onsubmit = async e => {
     console.error(err);
   } finally { $('make').disabled = false; }
 };
+/* Returning visitors: when a newer version of the site is online, open it without anyone clearing a cache.
+   build.py writes the version into index.html. */
+async function freshen() {
+  if (window.claude) return;
+  try {
+    const mine = document.querySelector('script[src*="app.js"]').getAttribute('src').split('?v=')[1];
+    const live = (await (await fetch(location.pathname, {cache:'reload'})).text()).match(/app\.js\?v=(\w+)/)?.[1];
+    if (live && live !== mine && sessionStorage.getItem('dc-v') !== live) { sessionStorage.setItem('dc-v', live); location.reload(); }
+  } catch { /* offline: keep what is open */ }
+}
+freshen();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
 load('calendar.json').then(c => { cal = c; last = Object.keys(c).pop(); $('pick').min = START; $('pick').max = last; go(iso(new Date())); })
   .catch(() => $('main').innerHTML = '<p class="note">The calendar could not be opened. Reload the page to try again.</p>');
 }

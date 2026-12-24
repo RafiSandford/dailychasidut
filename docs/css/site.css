@@ -43,7 +43,7 @@ aside{display:grid;gap:26px}
 .q p{margin:0}.q cite{display:block;margin-top:12px;color:var(--soft);font-style:normal;font-size:15px}
 .do{background:#8a1435;color:#fff;padding:20px 24px}.do h3,.lead .do h3{margin:0 0 6px;font-size:22px}.do p{margin:0!important}
 dl{margin:0}dt{font-weight:600}dd{margin:0 0 10px;color:var(--soft)}aside h3{margin:0 0 8px!important}
-a{color:var(--wine)}.jump{display:inline-block;padding:10px 0}
+a{color:var(--wine)}.jump{display:inline-block;padding:12px 22px;margin-bottom:8px;border-radius:6px;background:#8a1435;color:#fff;font-weight:600;text-decoration:none}
 .text{margin-top:clamp(36px,5vw,64px);border-top:4px solid var(--ink);padding-top:22px;scroll-margin-top:12px}
 .text h3{font-size:30px;margin:0 0 4px}.text>p{color:var(--soft);margin:0 0 20px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,52px);padding:12px 0;border-top:1px solid var(--line)}
