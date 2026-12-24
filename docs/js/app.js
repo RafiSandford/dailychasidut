@@ -36,7 +36,7 @@ async function dayData(date) {
   const secs = lm.he.map((h, i) => ({no: i + 1, at: h.map((_, j) => j + 1).filter(j => today(i + 1, j))})).filter(t => t.at.length)
     .map(t => ({...t, he: t.at.map(j => lm.he[t.no - 1][j - 1]), en: t.at.map(j => (lm.en[t.no - 1] || [])[j - 1] || '')}));
   const part = ['', ', first half', ', second half'][half];
-  const out = {date, long: long(date), heb: c[0], hebHe: c[1], sheets: [
+  const out = {date, sourceList, long: long(date), heb: c[0], hebHe: c[1], sheets: [
     {k:'lm', he:'ליקוטי מוהר״ן', en:'Likutei Moharan', sub:'Torah ' + lm.ref.split(' ').pop() + (half ? ', part ' + half : ''), ref:lm.ref + part, src:lm.ref,
      s:s.lm, secs, credit:'English: Moshe Mykoff, Breslov Research Institute (CC BY-NC), via Sefaria'},
     {k:'tanya', he:'תניא', en:'Tanya', sub:ta.ref.split(', ').slice(1).join(', ').replace('Likutei Amarim, ', '') + ', part ' + ta.half,
@@ -65,6 +65,15 @@ function weave(text, notes) {
 const wovenHTML = runs => runs.map((r, i) => (i && !/^[,.;:]/.test(r.t) ? ' ' : '') + (r.b ? `<b>${esc(r.t)}</b>` : `<span class="note-in">${esc(r.t)}</span>`)).join('');
 const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', ns:'#80500f', fest:'#5b2a7a', sleep:'#2c3a55'};
 
+/* Where everything on a sheet comes from, and what has no source. Used by both the page and the PDF. */
+function sourceList(x) {
+  const s = x.s, out = {items: s?.r || [], more: ''};
+  if (s?.c?.length) out.more = `Quoted inside today’s text: ${s.c.join('; ')}.`;
+  out.own = x.k === 'sleep' ? 'The small details, and the thoughts between the parts of the story, are Claude’s own.'
+    : `Everything else${s?.n ? ', including the notes inside the text' : ''}, the comparisons from daily life and “To do today”, is Claude’s own explanation.`;
+  return out;
+}
+const sourcesHTML = x => { const l = sourceList(x); return `<section class="src"><h3>Sources</h3><ul>${l.items.map(r => `<li><b>${esc(r[0])}</b>: ${esc(r[1])}</li>`).join('')}</ul>${l.more ? `<p>${esc(l.more)}</p>` : ''}<p>${esc(l.own)}</p></section>`; };
 function sheetHTML(x) {
   const s = x.s, text = x.secs;
   let h = '';
@@ -72,7 +81,7 @@ function sheetHTML(x) {
     ${s.body.map(b => `<p>${esc(b.p)}</p>`).join('')}
     <p class="hush">${esc(s.p)}</p>
     <blockquote><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(s.v)}</cite></blockquote>
-    <p class="from">${esc(s.s)}</p></article>`;
+    ${sourcesHTML(x)}</article>`;
   if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
     ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Read the text with explanations inside' : 'Go to the full text in Hebrew and English'}</a>` : ''}
     ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
@@ -86,6 +95,7 @@ function sheetHTML(x) {
     (t.no ? `<p class="sec">Section ${t.no}</p>` : '') +
     Array.from({length: Math.max(t.he.length, t.en.length)}, (_, j) =>
       `<div class="row"><p lang="he" dir="rtl">${esc(t.he[j])}</p><p>${t.runs?.[j] ? wovenHTML(t.runs[j]) : esc(t.en[j])}</p></div>`).join('')).join('')}</section>`;
+  if (s) h += sourcesHTML(x);
   return h;
 }
 

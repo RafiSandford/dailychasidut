@@ -181,7 +181,7 @@ But that was in the morning. Now it is night on the hill, and the ladder is stan
 T: The two men in the market
 I: Eliyahu the prophet points to someone in the crowd, and it is not who you would expect.
 Q: ps.126.2
-E: Then our mouths will be filled with laughter, and our tongues with joyful song.
+E: Then our mouths will be filled with laughter, and our tongues with joyful song. Then they will say among the nations: Hashem has done great things for them.
 S: Retold from the Gemara, Ta'anit 22a, with Likutei Moharan I:282
 V: Tehillim 126:2
 P: If anyone smiled today because of you, that was enough for one day. Good night.

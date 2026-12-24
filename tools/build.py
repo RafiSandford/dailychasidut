@@ -104,6 +104,26 @@ def notes(batch,days):
         out.setdefault(k,[]).append([i,smart(x)])
       days[d][kind]['n']={k:sorted(v,key=lambda z:z[0]) for k,v in out.items()}
   return bad
+# ---- sources: content/sources/<batch>.txt, "reference = what comes from it"; every sheet must have some
+def sources(batch,days):
+  bad=0;day0=__import__('datetime').date(2026,12,24)
+  for f in sorted(glob.glob(f'{ROOT}/content/sources/{batch}*.txt')):
+    for blk in re.split(r'(?m)^@ ',open(f).read())[1:]:
+      head,*ls=blk.strip().split('\n');d,kind=head.split()
+      if kind not in days.get(d,{}): print('SOURCES WITHOUT SHEET',d,kind);bad+=1;continue
+      days[d][kind]['r']=[[smart(z.strip()) for z in l.split(' = ',1)] for l in ls if l.strip()]
+  for d in days:
+    for kind,o in days[d].items():
+      if not o.get('r') or any(len(z)!=2 for z in o['r']): print('NO SOURCES',d,kind);bad+=1
+    if 'lm' in days[d]: # the references printed inside today's half
+      i,_,s1,p1,s2,p2=LD[(__import__('datetime').date.fromisoformat(d)-day0).days%len(LD)]
+      t=' '.join(e for a,s in enumerate(lm[i]['en']) for b,e in enumerate(s) if (s1,p1)<=(a+1,b+1)<=(s2,p2))
+      c=[]
+      for z in re.findall(r'\(((?:cf\. |see )?(?:Rashi, )?(?:[12] )?[A-Z][^()]*?\d[^()]*)\)',t):
+        z=re.sub('^(cf\\. |see )','',z).replace('482a','82a')
+        if not re.match('[IVX]+,',z) and z not in c: c.append(z)
+      days[d]['lm']['c']=c
+  return bad
 bad=0
 for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glob.glob(ROOT+'/content/*.txt')}):
   days={}
@@ -143,6 +163,7 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
         if r not in o: print('MISSING',r,d,kind);bad+=1
       days.setdefault(d,{})[kind]=o
   bad+=notes(batch,days)
+  bad+=sources(batch,days)
   json.dump(days,open(f'{OUT}sheets/{batch}.json','w'),ensure_ascii=False,indent=0)
   print(batch,{d:list(v) for d,v in days.items()}, {k:round(sum(len(' '.join(x.get('p','') for x in v[k]['body']).split()) for v in days.values() if k in v)/max(1,sum(k in v for v in days.values()))) for k in('lm','tanya','parsha','ns','fest','sleep')})
 batches=sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT+'sheets/20*.json'))

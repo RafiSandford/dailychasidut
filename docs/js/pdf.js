@@ -78,7 +78,6 @@ async function makePDF(days, full, progress) {
       await para(s.p, {size: 12, italic: 1, lead: 1.5, keep: 4}, M + 8, W - 2 * M - 16, 5);
       await para(s.q, {size: 14, he: 1, lead: 1.5}, M + 8, W - 2 * M - 16, 1);
       await para(`${s.e} (${s.v})`, {size: 10.5}, M + 8, W - 2 * M - 16, 4);
-      await para(s.s, {size: 8.5, color: soft}, M + 8, W - 2 * M - 16);
     } else if (s) {
       await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2.5);
       await para(s.i, {size: 11.5, italic: 1}, M, W - 2 * M, 4);
@@ -97,6 +96,13 @@ async function makePDF(days, full, progress) {
         if (t.no) { await room(18); y += 1.5; await para(`Section ${t.no}`, {size: 11, weight: 700, face: HE, color: wine}, M, W - 2 * M, .5); }
         for (let j = 0; j < Math.max(t.he.length, t.en.length); j++) await pair(t.he[j] || '', t.runs?.[j] || t.en[j] || '', !!t.runs);
       }
+    }
+    if (s) {
+      const l = d.sourceList(x); y += 3;
+      await para('Sources', {size: 13, weight: 700, face: HE, lead: 1.25, keep: 14}, M, W - 2 * M, .8);
+      for (const r of l.items) await para([{t: r[0] + ':', b: true}, {t: r[1]}], {size: 9.5}, M, W - 2 * M, .6);
+      if (l.more) await para(l.more, {size: 9}, M, W - 2 * M, .8);
+      await para(l.own, {size: 9, italic: 1}, M, W - 2 * M);
     }
   }
   await close();
