@@ -82,7 +82,7 @@ async function makePDF(days, full, progress) {
     } else if (s) {
       await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2.5);
       await para(s.i, {size: 11.5, italic: 1}, M, W - 2 * M, 4);
-      await box([[s.q, {size: 14, he: 1, lead: 1.45}], [x.eRuns || s.e, {size: 10}], [s.s || x.src, {size: 8.5, color: soft}]], '#eef2f9');
+      await box([[s.q, {size: 14, he: 1, lead: 1.45}], [x.eRuns || s.e, {size: 10}], [x.k === 'ns' ? s.v : s.s || x.src, {size: 8.5, color: soft}]], '#eef2f9');
       y += 1;
       for (const b of s.body) b.h ? await para(b.h, {size: 14, weight: 700, face: HE, lead: 1.25, keep: 14}, M, W - 2 * M, .8) : await para(b.p, {size: 10.5}, M, W - 2 * M, 2.4);
       await box([['To do today', {size: 13, weight: 700, face: HE, lead: 1.2}], [s.p, {size: 10.5}]], '#f8e9ed');

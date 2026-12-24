@@ -58,6 +58,13 @@ norm=lambda s:re.sub(r'[^א-ת]','',cl(s))
 SRC={'Sfat Emet':'se_he','Kedushat Levi':'kl_he','Bnei Yissaschar':'by_he','Pri Tzadik':'pt_he',"Me'or Einayim":'me_he','Noam Elimelech':'ne_he','Degel Machaneh Ephraim':'dg_he','Mei HaShiloach':'mh_he','Torah Ohr':'to_he','Likutei Moharan':'lm_he'}
 def flat(x): return x if isinstance(x,str) else ' '.join(flat(i) for i in (x.values() if isinstance(x,dict) else x))
 cache={}
+def verse(r): # 'ex.3.7' -> the vowelled Hebrew verse, without cantillation; the Name is written ה׳
+  bk,c,v=r.split('.');x=cl(ld(bk+'_he.json')[int(c)-1][int(v)-1])
+  x=re.sub(r'\([^)]*\) *(?=\[)|[][]','',__import__('html').unescape(x).replace('\u2009',''))  # keep the qere, not the ketiv
+  x=re.sub(r'\{[פס]\}|\u05c0|\|','',x.replace('\u05be',' ')).split('׃')[0]
+  x=re.sub('[\u0591-\u05af\u05bd\u05bf\u05c0\u034f\u200d]','',x).replace('\u05c7','\u05b8')
+  return re.sub(r'\s+',' ',re.sub(r'י[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*ו[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*','ה׳',x)).strip()
+BOOK={'gn':'Bereishit','ex':'Shemot','le':'Vayikra','nu':'Bamidbar','dt':'Devarim','is':'Yeshayahu','ps':'Tehillim','pr':'Mishlei','so':'Shir HaShirim'}
 def srctext(s):
   k=next(v for a,v in SRC.items() if s.startswith(a))
   if k not in cache: cache[k]=norm(flat(ld(k+'.json')))
@@ -82,7 +89,7 @@ def notes(batch,days):
       out={}
       for l in filter(str.strip,ls):
         k,a,x=[z.strip() for z in l.split(' | ',2)]
-        t=lm[LD[n%len(LD)][0]]['en'][int(k.split('.')[0])-1][int(k.split('.')[1])-1] if kind=='lm' else ta[n%len(ta)]['en'][int(k)-1] if kind=='tanya' else days[d][kind]['e']
+        t=lm[LD[n%len(LD)][0]]['en'][int(k.split('.')[0])-1][int(k.split('.')[1])-1] if kind=='lm' else ta[n%len(ta)]['en'][int(k)-1] if kind=='tanya' else days[d][kind]['x'][int(k)-1][1] if kind=='ns' else days[d][kind]['e']
         m=re.match(r'(.*) #(\d)$',a);nth=0
         if m: a,nth=m[1],int(m[2])
         at=[z.end() for z in re.finditer(re.escape(plain(a).lower()),plain(t).lower())]
@@ -104,10 +111,12 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
     for blk in re.split(r'(?m)^@ ',open(f).read())[1:]:
       head,*ls=blk.strip().split('\n');d,kind=head.split();o={'body':[],'w':[]}
       for l in ls:
-        m=re.match(r'([TIQESPWV]): (.*)',l)
+        m=re.match(r'([TIQESPWVX]): (.*)',l)
         if m:
           a,v=m.groups()
           if a=='W': o['w'].append([x.strip() for x in v.split(' = ',1)])
+          elif a=='X': # Nesivos Shalom: a verse and its translation; Q is the number of the one to quote
+            r,t=v.split(' = ',1);z=r.split('.');o.setdefault('x',[]).append([verse(r),smart(t),f'{BOOK[z[0]]} {z[1]}:{z[2]}'])
           else: o[a.lower()]=v.strip()
         elif l.startswith('# '): o['body'].append({'h':l[2:]})
         elif l.strip(): o['body'].append({'p':l.strip()})
@@ -121,8 +130,8 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
         if he not in ta[idx]['he']: print('TANYA QUOTE NOT IN HALF',d);bad+=1
         o['q']=he;o['e']=fix(TE[k0][''][c-1][p-1])
       elif kind=='sleep': # bedtime read: Q is a verse, ps.chapter.verse (Tehillim) or pr.chapter.verse (Mishlei)
-        bk,c,v=o['q'].split('.');x=cl(ld(bk+'_he.json')[int(c)-1][int(v)-1]).split('׃')[0].replace('\u05be',' ')
-        o['q']=re.sub('[\u0591-\u05af\u05bd\u05bf\u05c0\u034f\u200d]','',x).replace('\u05c7','\u05b8');o['q']=re.sub(r'י[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*ו[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*','ה׳',o['q'])
+        o['q']=verse(o['q'])
+      elif kind=='ns': o['q'],o['e'],o['v']=o['x'][int(o['q'])-1]
       elif norm(o['q']) not in srctext(o['s']): print('QUOTE NOT FOUND',d,kind,o['q']);bad+=1
       sm=lambda t:re.sub(r'"','\u201d',re.sub(r"(^|[\s(\u2014\u201c])'(?=\w)",'\\1\u2018',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t))).replace("'",'\u2019')
       for r in 'tip'+('e' if 's' in o else ''): o[r]=sm(o[r]) if r in o else ''
@@ -135,7 +144,7 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
       days.setdefault(d,{})[kind]=o
   bad+=notes(batch,days)
   json.dump(days,open(f'{OUT}sheets/{batch}.json','w'),ensure_ascii=False,indent=0)
-  print(batch,{d:list(v) for d,v in days.items()}, {k:round(sum(len(' '.join(x.get('p','') for x in v[k]['body']).split()) for v in days.values() if k in v)/max(1,sum(k in v for v in days.values()))) for k in('lm','tanya','parsha','fest')})
+  print(batch,{d:list(v) for d,v in days.items()}, {k:round(sum(len(' '.join(x.get('p','') for x in v[k]['body']).split()) for v in days.values() if k in v)/max(1,sum(k in v for v in days.values()))) for k in('lm','tanya','parsha','ns','fest','sleep')})
 batches=sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT+'sheets/20*.json'))
 json.dump(batches,open(OUT+'sheets/index.json','w'))
 # ---- stamp the page with a version, so that browsers never mix old and new files

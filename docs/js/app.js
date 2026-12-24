@@ -13,7 +13,7 @@ const cache = {};
 const load = u => cache[u] ??= fetch(u, {cache:'no-cache'}).then(r => { if (!r.ok) throw Error(u); return r.json(); }).catch(e => { delete cache[u]; throw e; });
 const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem('dc-' + k); localStorage.setItem('dc-' + k, v); } catch { return null; } };
 
-const HASH = {'likutei-moharan':'lm', tanya:'tanya', parsha:'parsha', festival:'fest', bedtime:'sleep'};
+const HASH = {'likutei-moharan':'lm', tanya:'tanya', parsha:'parsha', 'nesivos-shalom':'ns', festival:'fest', bedtime:'sleep'};
 const slug = k => Object.keys(HASH).find(h => HASH[h] === k);
 let cal, last, day, tab = HASH[location.hash.slice(1)] || 'lm', turn = 0;
 
@@ -42,6 +42,9 @@ async function dayData(date) {
     {k:'tanya', he:'תניא', en:'Tanya', sub:ta.ref.split(', ').slice(1).join(', ').replace('Likutei Amarim, ', '') + ', part ' + ta.half,
      ref:`${ta.ref}, ${ta.half === 1 ? 'first' : 'second'} half`, src:ta.ref, s:s.tanya, secs:[{he:ta.he, en:ta.en}], credit:'English: Kehot Publication Society (CC BY-NC), via Sefaria'},
     {k:'parsha', he:'פרשת ' + c[3], en:'Parsha', sub:c[2], ref:'Parashat ' + c[2], s:s.parsha}]};
+  const ns = s.ns;
+  out.sheets.push({k:'ns', he:'נתיבות שלום', en:'Nesivos Shalom', sub:c[2], ref:`Nesivos Shalom on Parashat ${c[2]}`, src:ns?.v, s:ns, secs:ns && [{he:ns.x.map(v => v[0]), en:ns.x.map(v => v[1])}],
+    credit:ns && `Verses: ${ns.x.map(v => v[2]).join(', ')}. ${ns.s}. The teaching is explained here in our own words. The sefer itself is under copyright, so its text is not copied.`});
   if (c[5]) out.sheets.push({k:'fest', he:c[6], en:'Festival', sub:c[5], ref:`${c[5]}, ${c[7] > date ? 'on ' + long(c[7]).replace(/ \d{4}$/, '') : 'today'}`, s:s.fest});
   out.sheets.push({k:'sleep', he:'לילה טוב', en:'Bedtime', sub:'Read in bed', ref:'A quiet read for tonight', s:s.sleep});
   for (const x of out.sheets) if (x.s?.n) {
@@ -60,7 +63,7 @@ function weave(text, notes) {
   return out;
 }
 const wovenHTML = runs => runs.map((r, i) => (i && !/^[,.;:]/.test(r.t) ? ' ' : '') + (r.b ? `<b>${esc(r.t)}</b>` : `<span class="note-in">${esc(r.t)}</span>`)).join('');
-const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', fest:'#5b2a7a', sleep:'#2c3a55'};
+const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', ns:'#80500f', fest:'#5b2a7a', sleep:'#2c3a55'};
 
 function sheetHTML(x) {
   const s = x.s, text = x.secs;
@@ -73,7 +76,7 @@ function sheetHTML(x) {
   if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
     ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Read the text with explanations inside' : 'Go to the full text in Hebrew and English'}</a>` : ''}
     ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
-    <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${x.eRuns ? wovenHTML(x.eRuns) : esc(s.e)}</p><cite>${esc(s.s || x.src)}</cite></blockquote>
+    <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${x.eRuns ? wovenHTML(x.eRuns) : esc(s.e)}</p><cite>${esc(x.k === 'ns' ? s.v : s.s || x.src)}</cite></blockquote>
     <div class="do"><h3>To do today</h3><p>${esc(s.p)}</p></div>
     ${s.w ? `<div><h3>Words to know</h3><dl>${s.w.map(w => `<dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd>`).join('')}</dl></div>` : ''}</aside></div>`;
   else h += `<article><p class="ref">${esc(x.en)}</p><h2>${esc(x.ref)}</h2><p class="note">${text

@@ -52,3 +52,12 @@ Rafi asked for a daily read in bed: "not too stimulating for the brain", relaxin
 - Block: `@ DATE sleep`, then T, I, `Q: ps.121.4` or `Q: pr.3.24` (chapter.verse in Tehillim or Mishlei; the build fills in the Hebrew), E, S (source it is retold from), V (verse name), P (one goodnight line), then plain paragraphs without headings.
 - Retell a real, gentle story from Chazal or the Chassidic masters after reading the source. Small details may be added, but nothing invented may be presented as tradition.
 - Slow, warm and lightly funny. No danger, death, punishment, tasks, study notes or cliffhangers. End quietly. Do not repeat a story; see the earlier `sleep` blocks in content/. On Friday, a Shabbat theme.
+
+## Sources (Rafi, 24 Dec 2026: "Use only very accepted sources")
+This applies to every section. Do NOT use the Alphabet of Ben Sira (Rafi named it), other late or doubtful collections, Perek Shirah, or stories that circulate without a printed source. Use Tanach, Mishnah, Gemara, the main Midrashim (Rabbah, Tanchuma), Rashi, Rambam, and the well-known Chassidic works already used here. If in doubt, leave it out.
+
+## Nesivos Shalom (kind `ns`, every day)
+Rafi asked for one parsha teaching from the Nesivos Shalom a day, in the format of Likutei Moharan.
+- The sefer (Rav Sholom Noach Berezovsky of Slonim, d. 2000) is under copyright and this site is public. Do not copy its text or anyone's translation of it. Quote verses, and explain the teaching in our own words. Never present wording as a quotation from it.
+- Sources: Rabbi Yitzchok Adlerstein's series, https://torah.org/series/nesivosshalom/ (one essay per parsha, with page numbers), and https://www.hidabroot.org/magazine/category/56970 (Hebrew). Read with WebFetch; spread the ideas of an essay over several days, one step a day. Name the source in S. Prefer sources that give page numbers.
+- Block: `@ DATE ns`, T, I, S, two to four lines `X: ex.3.7 = our translation` (books gn ex le nu dt is ps pr so; the build adds the Hebrew), `Q: 1` (which X line to feature), P, W, `#` headings and about 500 words. Woven notes: `@ DATE ns`, then `X-line number | words | explanation`. Model: content/2026-12-24f.txt and notes/2026-12-24n.txt.
