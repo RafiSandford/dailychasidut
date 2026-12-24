@@ -1,7 +1,7 @@
 /* Daily Chasidus. Data: calendar.json (dates), texts/*.json (full texts, 25 per file),
    sheets/index.json (list of batch files), sheets/<first-day>.json (written explanations by date). */
 {
-const START = '2026-12-24', TORAHS = 411, TANYA = 238;
+const START = '2026-12-24', TANYA = 238;
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -29,16 +29,22 @@ async function sheetsFor(date) {
 /* Everything one day needs, used by both the page and the PDF. */
 async function dayData(date) {
   const n = dayNo(date), c = cal[date], s = await sheetsFor(date);
-  const [lm, ta] = await Promise.all([item('lm', n % TORAHS), item('tanya', n % TANYA)]);
+  const plan = await load('texts/lm-days.json'); // per day: [torah, half (0 = whole), first section, paragraph, last section, paragraph]
+  const [torah, half, s1, p1, s2, p2] = plan[n % plan.length];
+  const [lm, ta] = await Promise.all([item('lm', torah), item('tanya', n % TANYA)]);
+  const today = (i, j) => (i > s1 || (i === s1 && j >= p1)) && (i < s2 || (i === s2 && j <= p2));
+  const secs = lm.he.map((h, i) => ({no: i + 1, at: h.map((_, j) => j + 1).filter(j => today(i + 1, j))})).filter(t => t.at.length)
+    .map(t => ({...t, he: t.at.map(j => lm.he[t.no - 1][j - 1]), en: t.at.map(j => (lm.en[t.no - 1] || [])[j - 1] || '')}));
+  const part = ['', ', first half', ', second half'][half];
   const out = {date, long: long(date), heb: c[0], hebHe: c[1], sheets: [
-    {k:'lm', he:'ליקוטי מוהר״ן', en:'Likutei Moharan', sub:'Torah ' + lm.ref.split(' ').pop(), ref:lm.ref, src:lm.ref,
-     s:s.lm, secs:lm.he.map((h, i) => ({he:h, en:lm.en[i] || []})), credit:'English: Moshe Mykoff, Breslov Research Institute (CC BY-NC), via Sefaria'},
+    {k:'lm', he:'ליקוטי מוהר״ן', en:'Likutei Moharan', sub:'Torah ' + lm.ref.split(' ').pop() + (half ? ', part ' + half : ''), ref:lm.ref + part, src:lm.ref,
+     s:s.lm, secs, credit:'English: Moshe Mykoff, Breslov Research Institute (CC BY-NC), via Sefaria'},
     {k:'tanya', he:'תניא', en:'Tanya', sub:ta.ref.split(', ').slice(1).join(', ').replace('Likutei Amarim, ', '') + ', part ' + ta.half,
      ref:`${ta.ref}, ${ta.half === 1 ? 'first' : 'second'} half`, src:ta.ref, s:s.tanya, secs:[{he:ta.he, en:ta.en}], credit:'English: Kehot Publication Society (CC BY-NC), via Sefaria'},
     {k:'parsha', he:'פרשת ' + c[3], en:'Parsha', sub:c[2], ref:'Parashat ' + c[2], s:s.parsha}]};
   if (c[5]) out.sheets.push({k:'fest', he:c[6], en:'Festival', sub:c[5], ref:`${c[5]}, ${c[7] > date ? 'on ' + long(c[7]).replace(/ \d{4}$/, '') : 'today'}`, s:s.fest});
   for (const x of out.sheets) if (x.s?.n) {
-    if (x.secs) x.secs.forEach((t, i) => { t.runs = t.en.map((p, j) => weave(p, x.s.n[x.k === 'lm' ? `${i + 1}.${j + 1}` : `${j + 1}`] || [])); });
+    if (x.secs) x.secs.forEach(t => { t.runs = t.en.map((p, j) => weave(p, x.s.n[x.k === 'lm' ? `${t.no}.${t.at[j]}` : `${j + 1}`] || [])); });
     else x.eRuns = weave(x.s.e, x.s.n.E);
   }
   return out;
@@ -67,8 +73,8 @@ function sheetHTML(x) {
   else h += `<article><p class="ref">${esc(x.en)}</p><h2>${esc(x.ref)}</h2><p class="note">${text
     ? 'The explanation for this day has not been written yet. New explanations are added a week at a time. The full text is ready below.'
     : 'The teaching for this day has not been written yet. New teachings are added a week at a time.'}</p></article>`;
-  if (text) h += `<section class="text${s?.n ? ' woven' : ''}" id="text"><h3>${esc(x.ref)}</h3><p>${s?.n ? 'The text is in bold. The explanations between its lines are in regular type, and were added for this site. ' : ''}${esc(x.credit)}</p>${text.map((t, i) =>
-    (text.length > 1 ? `<p class="sec">Section ${i + 1}</p>` : '') +
+  if (text) h += `<section class="text${s?.n ? ' woven' : ''}" id="text"><h3>${esc(x.ref)}</h3><p>${s?.n ? 'The text is in bold. The explanations between its lines are in regular type, and were added for this site. ' : ''}${esc(x.credit)}</p>${text.map(t =>
+    (t.no ? `<p class="sec">Section ${t.no}</p>` : '') +
     Array.from({length: Math.max(t.he.length, t.en.length)}, (_, j) =>
       `<div class="row"><p lang="he" dir="rtl">${esc(t.he[j])}</p><p>${t.runs?.[j] ? wovenHTML(t.runs[j]) : esc(t.en[j])}</p></div>`).join('')).join('')}</section>`;
   return h;

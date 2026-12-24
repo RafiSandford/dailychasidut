@@ -85,8 +85,8 @@ async function makePDF(days, full, progress) {
       await para('The full text', {size: 17, weight: 700, face: HE, lead: 1.2}, M, W - 2 * M, .5);
       if (s?.n) await para('The text is in bold. The explanations between its lines are in regular type, and were added for these sheets.', {size: 9.5}, M, W - 2 * M, 1);
       await para(x.credit, {size: 8.5, color: soft}, M, W - 2 * M, 2);
-      for (const [i, t] of x.secs.entries()) {
-        if (x.secs.length > 1) { await room(18); y += 1.5; await para(`Section ${i + 1}`, {size: 11, weight: 700, face: HE, color: wine}, M, W - 2 * M, .5); }
+      for (const t of x.secs) {
+        if (t.no) { await room(18); y += 1.5; await para(`Section ${t.no}`, {size: 11, weight: 700, face: HE, color: wine}, M, W - 2 * M, .5); }
         for (let j = 0; j < Math.max(t.he.length, t.en.length); j++) await pair(t.he[j] || '', t.runs?.[j] || t.en[j] || '', !!t.runs);
       }
     }

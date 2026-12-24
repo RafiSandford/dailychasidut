@@ -2,7 +2,7 @@
 
 A printable daily learning website, with Hebrew text, English translation and English explanation:
 
-- **Likutei Moharan**: one Torah a day (411 days)
+- **Likutei Moharan**: half a Torah a day (745 days). Very short Torahs, under 80 Hebrew words or a single paragraph, are learned whole. `docs/texts/lm-days.json` holds the division, made by `tools/build.py`.
 - **Tanya**: half a perek a day (238 days)
 - **Parsha**: a daily Chassidic dvar Torah (Israel calendar)
 - **Festivals**: a daily teaching from about a month before
@@ -25,14 +25,15 @@ To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`
 ## Adding a week
 
 1. Run `sh tools/fetch.sh` once to download the source texts into `sources/`.
-2. Read the whole Torah, half-perek and other sources, then write the week in `content/<sunday>.txt` in the same format as the files there. Each block starts with `@ DATE lm|tanya|parsha|fest`, then `T:` title, `I:` main idea, `Q:` key passage, `#` headings and paragraphs, `P:` practice and `W:` terms.
-   - `Q:` for Likutei Moharan is `torah.section.paragraph`, and for Tanya `perek.paragraph`.
+2. Read the whole Torah (each day covers half of it), half-perek and other sources, then write the week in `content/<sunday>.txt` in the same format as the files there. Each block starts with `@ DATE lm|tanya|parsha|fest`, then `T:` title, `I:` main idea, `Q:` key passage, `#` headings and paragraphs, `P:` practice and `W:` terms.
+   - The Likutei Moharan explanation is about 550 to 700 words for each half. `content/drafts/` has short earlier drafts for Torahs 6 to 10.
+   - `Q:` for Likutei Moharan is `torah.section.paragraph`, taken from that day's half, and for Tanya `perek.paragraph`.
    - For the parsha and festivals, `Q:` is Hebrew copied exactly from the source, `E:` its translation and `S:` the source.
    - Tanya quotes currently cover Likutei Amarim only. Extend `tools/build.py` before 9 April 2027, when Shaar HaYichud VehaEmunah begins.
 3. Write the explanations that sit inside the text, in `content/notes/<sunday>*.txt`. Each line is `place | words of the English text | explanation`.
    - The place is `section.paragraph` for Likutei Moharan, the paragraph number for Tanya (counted within that half), and `E` for the parsha and festival quote.
    - A full sentence is placed after the sentence that holds those words. A short phrase in small letters is placed right after the words, in brackets. Add ` #2` after the words if they appear twice.
-   - The page shows the source in bold and the explanations in regular type. Aim for one short explanation for nearly every paragraph.
+   - The page shows the source in bold and the explanations in regular type. Aim for one or two short explanations in nearly every paragraph.
 4. Run `python3 tools/build.py`. It checks every quoted passage against its source and must end with `bad 0`.
 5. Run `npm install` and `npm test` to check the pages and a PDF.
 

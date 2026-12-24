@@ -22,6 +22,18 @@ lm=[]
 for k,p in(('','I'),('Part II','II')):
   for i,(h,e) in enumerate(zip(LH[k],LE[k])):
     lm.append({'ref':f'Likutei Moharan {p}:{i+1}','he':[[fix(x,1) for x in s if fix(x,1)] for s in h],'en':[[fix(x) for x in s if fix(x)] for s in e]})
+# A day is half a Torah. Torahs under 80 Hebrew words, or with a single paragraph, are learned whole in one day.
+# The halves meet at the paragraph closest to the middle, and at a new section when one is near.
+def lmdays(lm):
+  out=[]
+  for i,a in enumerate(lm):
+    h=[(s+1,p+1,len(x.split())) for s,sec in enumerate(a['he']) for p,x in enumerate(sec)];T=sum(x[2] for x in h)
+    if len(h)<2 or T<80: out.append([i,0,1,1,999,999]);continue
+    c,best=h[0][2],[]
+    for k in range(1,len(h)): best.append((abs(c/T-.5)-(.12 if h[k][1]==1 else 0),k));c+=h[k][2]
+    k=min(best)[1];out+=[[i,1,1,1,*h[k-1][:2]],[i,2,*h[k][:2],999,999]]
+  return out
+LD=lmdays(lm)
 P=[('Part I; Likkutei Amarim','Likutei Amarim','perek'),('Part II; Shaar HaYichud VehaEmunah','Shaar HaYichud VehaEmunah','perek'),('Part III; Iggeret HaTeshuvah','Iggeret HaTeshuvah','perek'),('Part IV; Iggeret HaKodesh','Iggeret HaKodesh','epistle'),('Part V; Kuntres Acharon','Kuntres Acharon','essay')]
 ta=[]
 for key,name,kind in P:
@@ -36,7 +48,8 @@ for key,name,kind in P:
     k=min(range(1,n),key=lambda i:abs(sum(w[:i])-sum(w)/2))
     for half,(x,y) in enumerate(((0,k),(k,n))):
       ta.append({'ref':f'Tanya, {name}, {nm}','half':half+1,'he':[fix(z,1) for z in a[x:y]],'en':[fix(z) for z in b[x:y]]})
-print(len(lm),'torahs',len(ta),'tanya days')
+json.dump(LD,open(OUT+'texts/lm-days.json','w'),separators=(',',':'))
+print(len(lm),'torahs in',len(LD),'days,',len(ta),'tanya days')
 for nm,arr in(('lm',lm),('tanya',ta)):
   for i in range(0,len(arr),25):
     json.dump(arr[i:i+25],open(f'{OUT}texts/{nm}-{i//25:02d}.json','w'),ensure_ascii=False,separators=(',',':'))
@@ -69,7 +82,7 @@ def notes(batch,days):
       out={}
       for l in filter(str.strip,ls):
         k,a,x=[z.strip() for z in l.split(' | ',2)]
-        t=lm[n%len(lm)]['en'][int(k.split('.')[0])-1][int(k.split('.')[1])-1] if kind=='lm' else ta[n%len(ta)]['en'][int(k)-1] if kind=='tanya' else days[d][kind]['e']
+        t=lm[LD[n%len(LD)][0]]['en'][int(k.split('.')[0])-1][int(k.split('.')[1])-1] if kind=='lm' else ta[n%len(ta)]['en'][int(k)-1] if kind=='tanya' else days[d][kind]['e']
         m=re.match(r'(.*) #(\d)$',a);nth=0
         if m: a,nth=m[1],int(m[2])
         at=[z.end() for z in re.finditer(re.escape(plain(a).lower()),plain(t).lower())]
@@ -82,7 +95,7 @@ def notes(batch,days):
           i+=len(re.match(r'[.?!]*[\u201d\u2019]*',t[i:]).group())
         else: i=min([e for e in ends(t) if e>=i-1] or [len(t)])
         out.setdefault(k,[]).append([i,smart(x)])
-      days[d][kind]['n']={k:sorted(v) for k,v in out.items()}
+      days[d][kind]['n']={k:sorted(v,key=lambda z:z[0]) for k,v in out.items()}
   return bad
 bad=0
 for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glob.glob(ROOT+'/content/*.txt')}):
@@ -100,7 +113,8 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
         elif l.strip(): o['body'].append({'p':l.strip()})
       if kind=='lm':
         n,s,p=map(int,o['q'].split('.'));o['q']=fix(LH[''][n-1][s-1][p-1],1);o['e']=fix(LE[''][n-1][s-1][p-1])
-        assert n-1==(__import__('datetime').date.fromisoformat(d)-__import__('datetime').date(2026,12,24)).days,d
+        z=LD[(__import__('datetime').date.fromisoformat(d)-__import__('datetime').date(2026,12,24)).days%len(LD)]
+        if z[0]!=n-1 or not tuple(z[2:4])<=(s,p)<=tuple(z[4:]): print('LM QUOTE NOT IN THIS HALF',d);bad+=1
       elif kind=='tanya':
         c,p=map(int,o['q'].split('.'));k0='Part I; Likkutei Amarim';he=fix(TH[k0][''][c-1][p-1],1)
         idx=(__import__('datetime').date.fromisoformat(d)-__import__('datetime').date(2026,12,24)).days
