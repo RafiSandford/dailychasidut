@@ -1,0 +1,19 @@
+#!/bin/sh
+# Downloads the Sefaria source texts to sources/
+cd "$(dirname "$0")/.." && mkdir -p sources && cd sources || exit 1
+B=https://storage.googleapis.com/sefaria-export/json/Chasidut
+g(){ curl -sSf -o "$1" "$B/$2"; }
+g lm_he.json "Breslov/Likutei%20Moharan/Hebrew/merged.json"
+g lm_en.json "Breslov/Likutei%20Moharan/English/merged.json"
+g ta_he.json "Chabad/Tanya/Hebrew/merged.json"
+g ta_en.json "Chabad/Tanya/English/Kehot%20Publication%20Society%20English%20Translation.json"
+g kl_he.json "Early%20Works/Kedushat%20Levi/Hebrew/merged.json"
+g kl_en.json "Early%20Works/Kedushat%20Levi/English/Kedushat%20Levi%20translated%20by%20Rb.%20Eliyahu%20Munk.json"
+g se_he.json "Other%20Chasidut%20Works/Sefat%20Emet/Hebrew/merged.json"
+g me_he.json "Early%20Works/Me%27or%20Einayim/Hebrew/merged.json"
+g ne_he.json "Early%20Works/Noam%20Elimelekh/Hebrew/merged.json"
+g by_he.json "Other%20Chasidut%20Works/Bnei%20Yissaschar/Hebrew/merged.json"
+g dg_he.json "Other%20Chasidut%20Works/Degel%20Machaneh%20Ephraim/Hebrew/merged.json"
+g mh_he.json "Izhbitz/Mei%20HaShiloach/Hebrew/merged.json"
+g to_he.json "Chabad/Torah%20Ohr/Hebrew/merged.json"
+g pt_he.json "R%27%20Tzadok%20HaKohen/Peri%20Tzadik/Hebrew/merged.json"

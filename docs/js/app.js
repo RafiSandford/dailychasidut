@@ -1,0 +1,121 @@
+/* Daily Chasidus. Data: calendar.json (dates), texts/*.json (full texts, 25 per file),
+   sheets/index.json (list of batch files), sheets/<first-day>.json (written explanations by date). */
+{
+const START = '2026-12-24', TORAHS = 411, TANYA = 238;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
+const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const plus = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return iso(d); };
+const dayNo = s => Math.round((D(s) - D(START)) / 864e5);
+const long = s => D(s).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+const cache = {};
+const load = u => cache[u] ??= fetch(u).then(r => { if (!r.ok) throw Error(u); return r.json(); }).catch(e => { delete cache[u]; throw e; });
+const pref = (k, v) => { try { if (v === undefined) return localStorage.getItem('dc-' + k); localStorage.setItem('dc-' + k, v); } catch { return null; } };
+
+const HASH = {'likutei-moharan':'lm', tanya:'tanya', parsha:'parsha', festival:'fest'};
+const slug = k => Object.keys(HASH).find(h => HASH[h] === k);
+let cal, last, day, tab = HASH[location.hash.slice(1)] || 'lm', turn = 0;
+
+async function item(kind, i) {
+  const f = Math.floor(i / 25);
+  return (await load(`texts/${kind}-${String(f).padStart(2, '0')}.json`))[i % 25];
+}
+async function sheetsFor(date) {
+  const list = await load('sheets/index.json');
+  const file = list.filter(f => f <= date).sort().pop();
+  return file ? (await load(`sheets/${file}.json`))[date] || {} : {};
+}
+/* Everything one day needs, used by both the page and the PDF. */
+async function dayData(date) {
+  const n = dayNo(date), c = cal[date], s = await sheetsFor(date);
+  const [lm, ta] = await Promise.all([item('lm', n % TORAHS), item('tanya', n % TANYA)]);
+  const out = {date, long: long(date), heb: c[0], hebHe: c[1], sheets: [
+    {k:'lm', he:'ליקוטי מוהר״ן', en:'Likutei Moharan', sub:'Torah ' + lm.ref.split(' ').pop(), ref:lm.ref, src:lm.ref,
+     s:s.lm, secs:lm.he.map((h, i) => ({he:h, en:lm.en[i] || []})), credit:'English: Moshe Mykoff, Breslov Research Institute (CC BY-NC), via Sefaria'},
+    {k:'tanya', he:'תניא', en:'Tanya', sub:ta.ref.split(', ').slice(1).join(', ').replace('Likutei Amarim, ', '') + ', part ' + ta.half,
+     ref:`${ta.ref}, ${ta.half === 1 ? 'first' : 'second'} half`, src:ta.ref, s:s.tanya, secs:[{he:ta.he, en:ta.en}], credit:'English: Kehot Publication Society (CC BY-NC), via Sefaria'},
+    {k:'parsha', he:'פרשת ' + c[3], en:'Parsha', sub:c[2], ref:'Parashat ' + c[2], s:s.parsha}]};
+  if (c[5]) out.sheets.push({k:'fest', he:c[6], en:'Festival', sub:c[5], ref:`${c[5]}, ${c[7] > date ? 'on ' + long(c[7]).replace(/ \d{4}$/, '') : 'today'}`, s:s.fest});
+  return out;
+}
+const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', fest:'#5b2a7a'};
+
+function sheetHTML(x) {
+  const s = x.s, text = x.secs;
+  let h = '';
+  if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
+    ${text ? '<a class="jump" href="#text" data-jump>Go to the full text in Hebrew and English</a>' : ''}
+    ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
+    <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(s.s || x.src)}</cite></blockquote>
+    <div class="do"><h3>To do today</h3><p>${esc(s.p)}</p></div>
+    ${s.w ? `<div><h3>Words to know</h3><dl>${s.w.map(w => `<dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd>`).join('')}</dl></div>` : ''}</aside></div>`;
+  else h += `<article><p class="ref">${esc(x.en)}</p><h2>${esc(x.ref)}</h2><p class="note">${text
+    ? 'The explanation for this day has not been written yet. New explanations are added a week at a time. The full text is ready below.'
+    : 'The teaching for this day has not been written yet. New teachings are added a week at a time.'}</p></article>`;
+  if (text) h += `<section class="text" id="text"><h3>${esc(x.ref)}</h3><p>${esc(x.credit)}</p>${text.map((t, i) =>
+    (text.length > 1 ? `<p class="sec">Section ${i + 1}</p>` : '') +
+    Array.from({length: Math.max(t.he.length, t.en.length)}, (_, j) =>
+      `<div class="row"><p lang="he" dir="rtl">${esc(t.he[j])}</p><p>${esc(t.en[j])}</p></div>`).join('')).join('')}</section>`;
+  return h;
+}
+
+async function draw() {
+  const me = ++turn, d = cal[day];
+  $('hdate').textContent = d[1];
+  $('gdate').textContent = `${long(day)}, ${d[0]}`;
+  $('pick').value = day; $('prev').disabled = day <= START; $('next').disabled = day >= last;
+  let data;
+  try { data = await dayData(day); }
+  catch { if (me === turn) $('main').innerHTML = '<p class="note">This day could not be opened. Check your connection, then choose the day again.</p>'; return; }
+  if (me !== turn) return;
+  const cur = data.sheets.find(x => x.k === tab) || data.sheets[0];
+  $('shelf').innerHTML = data.sheets.map(x => `<button type="button" class="book" id="book-${x.k}" data-k="${x.k}" style="--c:${COLORS[x.k]}" aria-current="${x === cur}" aria-label="${esc(x.en + ', ' + x.sub)}"><span><b lang="he">${esc(x.he)}</b><small>${esc(x.sub)}</small></span></button>`).join('');
+  $('main').innerHTML = sheetHTML(cur);
+}
+const go = d => { day = d < START ? START : d > last ? last : d; draw(); };
+$('prev').onclick = () => go(plus(day, -1));
+$('next').onclick = () => go(plus(day, 1));
+$('today').onclick = () => go(iso(new Date()));
+$('pick').onchange = e => e.target.value && go(e.target.value);
+$('shelf').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; tab = b.dataset.k; if (location.hash.slice(1) === slug(tab)) draw(); else location.hash = slug(tab); };
+addEventListener('hashchange', () => { const k = HASH[location.hash.slice(1)]; if (k) { tab = k; draw(); } });
+$('main').onclick = e => { if (e.target.closest('[data-jump]')) { e.preventDefault(); $('text').scrollIntoView(); } };
+
+for (const id of ['range', 'which', 'full']) {
+  const el = $(id), v = pref(id);
+  if (v !== null && v !== undefined) { if (id === 'full') el.checked = v === 'true'; else el.value = v; if (id !== 'full' && !el.value) el.selectedIndex = 0; }
+  el.onchange = () => pref(id, id === 'full' ? el.checked : el.value);
+}
+$('pdf').onsubmit = async e => {
+  e.preventDefault();
+  const say = t => $('status').textContent = t;
+  $('make').disabled = true;
+  try {
+    const r = $('range').value, count = r === 'shabbat' ? 7 - D(day).getDay() : Number(r), days = [];
+    say('Preparing the sheets…');
+    for (let i = 0; i < count && plus(day, i) <= last; i++) {
+      const x = await dayData(plus(day, i));
+      if ($('which').value === 'one') { const open = x.sheets.find(s => s.k === tab); x.sheets = open ? [open] : []; }
+      x.sheets = x.sheets.filter(s => s.s || s.secs);
+      days.push(x);
+    }
+    const {blob, pages} = await makePDF(days, $('full').checked, n => say(`Setting page ${n}…`));
+    const filename = `Daily Chasidus ${day}${count > 1 ? ` (${count} days)` : ''}.pdf`;
+    if (window.claude) { // inside claude.ai, files are saved through the host
+      const dl = await window.claude.use?.('downloads');
+      if (!dl) { say('PDF saving is not available in this view. Open this page in claude.ai, or use your browser\'s own Print command for the open sheet.'); return; }
+      await dl.save({filename, data: blob});
+    } else {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    }
+    say(`Saved: ${pages} ${pages === 1 ? 'page' : 'pages'}. Open the file and choose Print.`);
+  } catch (err) {
+    say(err?.code === 'declined' ? 'The PDF was not saved.' : err?.code === 'host_unavailable' ? 'This app cannot save files. Open this page in a browser to save the PDF.' : 'The PDF could not be made. Please try again.');
+    console.error(err);
+  } finally { $('make').disabled = false; }
+};
+load('calendar.json').then(c => { cal = c; last = Object.keys(c).pop(); $('pick').min = START; $('pick').max = last; go(iso(new Date())); })
+  .catch(() => $('main').innerHTML = '<p class="note">The calendar could not be opened. Reload the page to try again.</p>');
+}

@@ -1,0 +1,88 @@
+# Builds docs/texts and docs/sheets from sources/ and content/. Must finish with "bad 0".
+import json,re,os,glob,sys
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D=ROOT+'/sources/'
+def cl(s):
+  s=re.sub(r'<sup class="footnote-marker">.*?</sup>','',s); s=re.sub(r'<i class="footnote">(?:<i>.*?</i>|<b>.*?</b>|[^<]|<br ?/?>)*</i>','',s)
+  s=re.sub('<[^>]+>','',s); return re.sub(r'\s+',' ',s).strip()
+def j(x): return x if isinstance(x,str) else ' '.join(j(i) for i in x)
+def ld(f): return json.load(open(D+f))['text']
+LH,LE,TH,TE=ld('lm_he.json'),ld('lm_en.json'),ld('ta_he.json'),ld('ta_en.json')
+OUT=ROOT+'/docs/'
+def fix(s,he=False):
+  import html
+  s=__import__('unicodedata').normalize('NFC',html.unescape(cl(s))).replace('\ufb20','ע')
+  s=re.sub(r'\{ *| *\}|< ?| ?>','',s) if not he else s
+  s=re.sub(r'^\d+ ?\. ?','',s) if not he else re.sub(r'^[א-ת]{1,2} (?=[א-ת]*[\u05b0-\u05c7])','',s)
+  if he: s=re.sub(r'^(הגהה|הַגָּהָה|הגה"ה)[: ]*(?=[א-ת])',r'\1: ',s)
+  return re.sub(r'\s+([,.;])',r'\1',re.sub(r'\s+',' ',s)).strip()
+# ---- texts
+os.makedirs(OUT+'texts',exist_ok=True);os.makedirs(OUT+'sheets',exist_ok=True)
+lm=[]
+for k,p in(('','I'),('Part II','II')):
+  for i,(h,e) in enumerate(zip(LH[k],LE[k])):
+    lm.append({'ref':f'Likutei Moharan {p}:{i+1}','he':[[fix(x,1) for x in s if fix(x,1)] for s in h],'en':[[fix(x) for x in s if fix(x)] for s in e]})
+P=[('Part I; Likkutei Amarim','Likutei Amarim','perek'),('Part II; Shaar HaYichud VehaEmunah','Shaar HaYichud VehaEmunah','perek'),('Part III; Iggeret HaTeshuvah','Iggeret HaTeshuvah','perek'),('Part IV; Iggeret HaKodesh','Iggeret HaKodesh','epistle'),('Part V; Kuntres Acharon','Kuntres Acharon','essay')]
+ta=[]
+for key,name,kind in P:
+  h,e=TH[key],TE[key];chs=[]
+  if isinstance(h,dict):
+    if 'Chinukh Katan' in h: chs.append(('introduction (Chinuch Katan)',h['Chinukh Katan'],e['Chinukh Katan']))
+    h,e=h[''],e['']
+  chs+=[(f'{kind} {i+1}',a,b) for i,(a,b) in enumerate(zip(h,e))]
+  for nm,a,b in chs:
+    assert len(a)==len(b),(nm,len(a),len(b))
+    w=[len(cl(x).split()) for x in a];n=len(a)
+    k=min(range(1,n),key=lambda i:abs(sum(w[:i])-sum(w)/2))
+    for half,(x,y) in enumerate(((0,k),(k,n))):
+      ta.append({'ref':f'Tanya, {name}, {nm}','half':half+1,'he':[fix(z,1) for z in a[x:y]],'en':[fix(z) for z in b[x:y]]})
+print(len(lm),'torahs',len(ta),'tanya days')
+for nm,arr in(('lm',lm),('tanya',ta)):
+  for i in range(0,len(arr),25):
+    json.dump(arr[i:i+25],open(f'{OUT}texts/{nm}-{i//25:02d}.json','w'),ensure_ascii=False,separators=(',',':'))
+# ---- sources for quote verification
+norm=lambda s:re.sub(r'[^א-ת]','',cl(s))
+SRC={'Sfat Emet':'se_he','Kedushat Levi':'kl_he','Bnei Yissaschar':'by_he','Pri Tzadik':'pt_he',"Me'or Einayim":'me_he','Noam Elimelech':'ne_he','Degel Machaneh Ephraim':'dg_he','Mei HaShiloach':'mh_he','Torah Ohr':'to_he','Likutei Moharan':'lm_he'}
+def flat(x): return x if isinstance(x,str) else ' '.join(flat(i) for i in (x.values() if isinstance(x,dict) else x))
+cache={}
+def srctext(s):
+  k=next(v for a,v in SRC.items() if s.startswith(a))
+  if k not in cache: cache[k]=norm(flat(ld(k+'.json')))
+  return cache[k]
+bad=0
+for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glob.glob(ROOT+'/content/*.txt')}):
+  days={}
+  for f in sorted(glob.glob(f'{ROOT}/content/{batch}*.txt')):
+    for blk in re.split(r'(?m)^@ ',open(f).read())[1:]:
+      head,*ls=blk.strip().split('\n');d,kind=head.split();o={'body':[],'w':[]}
+      for l in ls:
+        m=re.match(r'([TIQESPW]): (.*)',l)
+        if m:
+          a,v=m.groups()
+          if a=='W': o['w'].append([x.strip() for x in v.split(' = ',1)])
+          else: o[a.lower()]=v.strip()
+        elif l.startswith('# '): o['body'].append({'h':l[2:]})
+        elif l.strip(): o['body'].append({'p':l.strip()})
+      if kind=='lm':
+        n,s,p=map(int,o['q'].split('.'));o['q']=fix(LH[''][n-1][s-1][p-1],1);o['e']=fix(LE[''][n-1][s-1][p-1])
+        assert n-1==(__import__('datetime').date.fromisoformat(d)-__import__('datetime').date(2026,12,24)).days,d
+      elif kind=='tanya':
+        c,p=map(int,o['q'].split('.'));k0='Part I; Likkutei Amarim';he=fix(TH[k0][''][c-1][p-1],1)
+        idx=(__import__('datetime').date.fromisoformat(d)-__import__('datetime').date(2026,12,24)).days
+        if he not in ta[idx]['he']: print('TANYA QUOTE NOT IN HALF',d);bad+=1
+        o['q']=he;o['e']=fix(TE[k0][''][c-1][p-1])
+      elif norm(o['q']) not in srctext(o['s']): print('QUOTE NOT FOUND',d,kind,o['q']);bad+=1
+      sm=lambda t:re.sub(r'"','\u201d',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t)).replace("'",'\u2019')
+      for r in 'tip'+('e' if 's' in o else ''): o[r]=sm(o[r]) if r in o else ''
+      for b in o['body']:
+        for r in b: b[r]=sm(b[r])
+      o['w']=[[sm(z) for z in x] for x in o['w']]
+      if not o['w']: del o['w']
+      for r in 'tiqep':
+        if r not in o: print('MISSING',r,d,kind);bad+=1
+      days.setdefault(d,{})[kind]=o
+  json.dump(days,open(f'{OUT}sheets/{batch}.json','w'),ensure_ascii=False,indent=0)
+  print(batch,{d:list(v) for d,v in days.items()}, {k:round(sum(len(' '.join(x.get('p','') for x in v[k]['body']).split()) for v in days.values() if k in v)/max(1,sum(k in v for v in days.values()))) for k in('lm','tanya','parsha','fest')})
+batches=sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT+'sheets/20*.json'))
+json.dump(batches,open(OUT+'sheets/index.json','w'))
+print('bad',bad)

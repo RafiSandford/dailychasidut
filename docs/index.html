@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily Chasidus</title>
+<meta name="claude:search" content="A daily Chasidus learning site. Each day has one Torah of Likutei Moharan, half a chapter of Tanya, a dvar Torah on the parsha and, in the month before a festival, a festival teaching. Hebrew text, English translation and English explanation, with printable PDF sheets. Looks like a shelf of sefarim on a blue wall.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="wall">
+  <div class="top">
+    <div class="date">
+      <h1>Daily Chasidus</h1>
+      <p id="hdate" class="hd" lang="he" dir="rtl"></p>
+      <p id="gdate"></p>
+      <nav class="days" aria-label="Choose a day">
+        <button id="prev" type="button" aria-label="Previous day">‹</button>
+        <button id="today" type="button">Today</button>
+        <button id="next" type="button" aria-label="Next day">›</button>
+        <input id="pick" type="date" aria-label="Go to a date">
+      </nav>
+    </div>
+    <nav id="shelf" class="shelf" aria-label="Today's sheets"></nav>
+  </div>
+  <div class="board" aria-hidden="true"></div>
+</header>
+
+<section class="tools" aria-label="Print">
+  <form id="pdf">
+    <label>Print
+      <select id="range">
+        <option value="1">this day</option>
+        <option value="shabbat">through Shabbat</option>
+        <option value="7">seven days</option>
+      </select>
+    </label>
+    <label>Sheets
+      <select id="which">
+        <option value="all">all sheets</option>
+        <option value="one">only the open sheet</option>
+      </select>
+    </label>
+    <label class="check"><input id="full" type="checkbox" checked> Include the full text</label>
+    <button id="make" type="submit">Make PDF</button>
+  </form>
+  <p id="status" role="status"></p>
+</section>
+
+<main id="main"><p class="note">Opening today's learning…</p></main>
+
+<footer>
+  <div>
+    <p>The schedule began on 24 December 2026 and follows the parsha as read in Israel. These sheets contain words of Torah, so please treat them with care. Print before Shabbat or Yom Tov.</p>
+    <p>The explanations, and the translations of passages from Sfat Emet, Kedushat Levi, Bnei Yissaschar and Pri Tzadik, are written by Claude, an AI, from the texts cited. They have not been reviewed by a rav. Bring questions of practice to yours.</p>
+    <p>Hebrew texts are from <a href="https://www.sefaria.org">Sefaria</a>. Likutei Moharan in English is translated by Moshe Mykoff, Breslov Research Institute. Tanya in English is from Kehot Publication Society. Both translations are used under CC BY-NC, for non-commercial learning, with footnotes removed.</p>
+  </div>
+</footer>
+<script src="js/pdf.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+# Daily Chasidus
+
+A printable daily learning website, with Hebrew text, English translation and English explanation:
+
+- **Likutei Moharan**: one Torah a day (411 days)
+- **Tanya**: half a perek a day (238 days)
+- **Parsha**: a daily Chassidic dvar Torah (Israel calendar)
+- **Festivals**: a daily teaching from about a month before
+
+The cycles began on 24 December 2026.
+
+## Folders
+
+| Folder | What it holds |
+| --- | --- |
+| `docs/` | The complete website. It is plain HTML, CSS and JavaScript, and needs no server code. |
+| `docs/texts/` | Full Hebrew and English texts of Likutei Moharan and Tanya |
+| `docs/sheets/` | The written explanations, built from `content/` |
+| `content/` | The explanations as editable text |
+| `tools/` | Scripts that fetch sources, build, make the calendar and test |
+
+To view it on your computer, run `python3 -m http.server -d docs` and open http://localhost:8000.
+To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`, `/docs`.
+
+## Adding a week
+
+1. Run `sh tools/fetch.sh` once to download the source texts into `sources/`.
+2. Read the whole Torah, half-perek and other sources, then write the week in `content/<sunday>.txt` in the same format as the files there. Each block starts with `@ DATE lm|tanya|parsha|fest`, then `T:` title, `I:` main idea, `Q:` key passage, `#` headings and paragraphs, `P:` practice and `W:` terms.
+   - `Q:` for Likutei Moharan is `torah.section.paragraph`, and for Tanya `perek.paragraph`.
+   - For the parsha and festivals, `Q:` is Hebrew copied exactly from the source, `E:` its translation and `S:` the source.
+   - Tanya quotes currently cover Likutei Amarim only. Extend `tools/build.py` before 9 April 2027, when Shaar HaYichud VehaEmunah begins.
+3. Run `python3 tools/build.py`. It checks every quoted passage against its source and must end with `bad 0`.
+4. Run `npm install` and `npm test` to check the pages and a PDF.
+
+`docs/calendar.json` runs to 1 April 2029. `node tools/cal.mjs` rebuilds it.
+
+## Credits and licences
+
+- Hebrew texts are from [Sefaria](https://www.sefaria.org).
+- Likutei Moharan in English: translated by Moshe Mykoff, Breslov Research Institute, CC BY-NC, via Sefaria. Footnotes and bracket markings are removed.
+- Tanya in English: Kehot Publication Society, CC BY-NC, via Sefaria. Footnotes are removed.
+- Because of these licences, the translations may be used for non-commercial purposes only, with attribution.
+- The explanations, and the translations of passages from Sfat Emet, Kedushat Levi, Bnei Yissaschar and Pri Tzadik, are written by Claude, an AI. They have not been reviewed by a rav.
