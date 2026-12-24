@@ -48,7 +48,7 @@ To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`
 - The explanations, and the translations of passages from Sfat Emet, Kedushat Levi, Bnei Yissaschar and Pri Tzadik, are written by Claude, an AI. They have not been reviewed by a rav.
 
 ## Bedtime reads (kind `sleep`)
-Rafi asked for a daily read in bed: "not too stimulating for the brain", relaxing, "interesting and insightful but cute". One for every day, 240 to 290 words.
+Rafi asked for a daily read in bed: "not too stimulating for the brain", relaxing, "interesting and insightful but cute". One for every night, 700 to 830 words ("longer with more depth", Rafi, 24 Dec 2026): the story, a slow look at what it means, and usually a second source that adds something.
 - Block: `@ DATE sleep`, then T, I, `Q: ps.121.4` or `Q: pr.3.24` (chapter.verse in Tehillim or Mishlei; the build fills in the Hebrew), E, S (source it is retold from), V (verse name), P (one goodnight line), then plain paragraphs without headings.
 - Retell a real, gentle story from Chazal or the Chassidic masters after reading the source. Small details may be added, but nothing invented may be presented as tradition.
 - Slow, warm and lightly funny. No danger, death, punishment, tasks, study notes or cliffhangers. End quietly. Do not repeat a story; see the earlier `sleep` blocks in content/. On Friday, a Shabbat theme.
