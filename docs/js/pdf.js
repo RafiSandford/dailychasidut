@@ -3,19 +3,35 @@
 async function makePDF(days, full, progress) {
   const HE = '"Frank Ruhl Libre"', EN = 'Literata', W = 210, H = 297, M = 17, S = 200 / 25.4, BOTTOM = H - 17;
   const pt = 25.4 / 72, wine = '#8a1435', soft = '#555';
-  await Promise.all([[`400 20px ${HE}`, 'אָבג'], [`700 20px ${HE}`, 'אבגAb'], [`400 20px ${EN}`, 'Ab'], [`600 20px ${EN}`, 'Ab'], [`italic 400 20px ${EN}`, 'Ab']]
+  await Promise.all([[`400 20px ${HE}`, 'אָבג'], [`700 20px ${HE}`, 'אבגAb'], [`400 20px ${EN}`, 'Ab'], [`600 20px ${EN}`, 'Ab'], [`700 20px ${EN}`, 'Ab'], [`italic 400 20px ${EN}`, 'Ab']]
     .map(([f, t]) => document.fonts.load(f, t)));
   const cv = document.createElement('canvas'); cv.width = Math.round(W * S); cv.height = Math.round(H * S);
   const c = cv.getContext('2d'), jpgs = [];
   let y = 0, head = '', open = false;
 
   const font = (o) => { c.font = `${o.italic ? 'italic ' : ''}${o.weight || 400} ${o.size * pt * S}px ${o.he ? HE : o.face || EN}, serif`; c.direction = o.he ? 'rtl' : 'ltr'; c.textAlign = o.he ? 'right' : 'left'; };
+  /* t is a string, or a list of runs {t, b} that mixes bold and regular words (see weave in app.js). */
   const wrap = (t, w, o) => {
+    if (Array.isArray(t)) return wrapRuns(t, w, o);
     font(o); const lines = []; let line = '';
     for (const word of String(t || '').split(/\s+/)) { const n = line ? line + ' ' + word : word; if (line && c.measureText(n).width > w * S) { lines.push(line); line = word; } else line = n; }
     if (line) lines.push(line); return lines;
   };
-  const put = (t, x, yy, o) => { font(o); c.fillStyle = o.color || '#000'; c.fillText(t, x * S, yy * S); };
+  const wrapRuns = (runs, w, o) => {
+    font(o); const space = c.measureText(' ').width, lines = []; let line = [], n = 0;
+    for (const r of runs) {
+      font({...o, weight: r.b ? 700 : 400});
+      r.t.split(/\s+/).forEach((word, i) => {
+        const wide = c.measureText(word).width, glue = !i && /^[,.;:]/.test(word) ? 0 : space;
+        if (line.length && n + glue + wide > w * S) { lines.push(line); line = []; n = 0; }
+        const x = line.length ? n + glue : 0; line.push({word, x, b: r.b}); n = x + wide;
+      });
+    }
+    if (line.length) lines.push(line); return lines;
+  };
+  const put = (t, x, yy, o) => {
+    if (Array.isArray(t)) { for (const r of t) put(r.word, x + r.x / S, yy, {...o, weight: r.b ? 700 : 400}); return; }
+     font(o); c.fillStyle = o.color || '#000'; c.fillText(t, x * S, yy * S); };
   const close = async () => { if (!open) return; const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', .85)); jpgs.push(new Uint8Array(await b.arrayBuffer())); open = false; };
   const page = async () => {
     await close(); open = true; progress(jpgs.length + 1); await new Promise(r => setTimeout(r));
@@ -38,8 +54,8 @@ async function makePDF(days, full, progress) {
     y += p; for (const [t, o] of parts) await para(t, o, x + p, w - 2 * p, 1.5); y += p + 1;
   };
   /* Hebrew and English beside each other; long paragraphs continue on the next page. */
-  const pair = async (he, en) => {
-    const g = 8, w = (W - 2 * M - g) / 2, a = {size: 11.5, he: 1, lead: 1.4}, b = {size: 9, lead: 1.42};
+  const pair = async (he, en, bold) => {
+    const g = 8, w = (W - 2 * M - g) / 2, a = {size: 11.5, he: 1, lead: 1.4, weight: bold ? 700 : 400}, b = {size: 9, lead: 1.42};
     let A = wrap(he, w, a), B = wrap(en, w, b); await room(9);
     while (A.length || B.length) {
       const space = BOTTOM - y, na = Math.min(A.length, Math.floor(space / lh(a))), nb = Math.min(B.length, Math.floor(space / lh(b)));
@@ -58,7 +74,7 @@ async function makePDF(days, full, progress) {
     if (s) {
       await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2.5);
       await para(s.i, {size: 11.5, italic: 1}, M, W - 2 * M, 4);
-      await box([[s.q, {size: 14, he: 1, lead: 1.45}], [s.e, {size: 10}], [s.s || x.src, {size: 8.5, color: soft}]], '#eef2f9');
+      await box([[s.q, {size: 14, he: 1, lead: 1.45}], [x.eRuns || s.e, {size: 10}], [s.s || x.src, {size: 8.5, color: soft}]], '#eef2f9');
       y += 1;
       for (const b of s.body) b.h ? await para(b.h, {size: 14, weight: 700, face: HE, lead: 1.25, keep: 14}, M, W - 2 * M, .8) : await para(b.p, {size: 10.5}, M, W - 2 * M, 2.4);
       await box([['To do today', {size: 13, weight: 700, face: HE, lead: 1.2}], [s.p, {size: 10.5}]], '#f8e9ed');
@@ -67,10 +83,11 @@ async function makePDF(days, full, progress) {
     if (x.secs && (full || !s)) {
       await room(40); y += 6;
       await para('The full text', {size: 17, weight: 700, face: HE, lead: 1.2}, M, W - 2 * M, .5);
+      if (s?.n) await para('The text is in bold. The explanations between its lines are in regular type, and were added for these sheets.', {size: 9.5}, M, W - 2 * M, 1);
       await para(x.credit, {size: 8.5, color: soft}, M, W - 2 * M, 2);
       for (const [i, t] of x.secs.entries()) {
         if (x.secs.length > 1) { await room(18); y += 1.5; await para(`Section ${i + 1}`, {size: 11, weight: 700, face: HE, color: wine}, M, W - 2 * M, .5); }
-        for (let j = 0; j < Math.max(t.he.length, t.en.length); j++) await pair(t.he[j] || '', t.en[j] || '');
+        for (let j = 0; j < Math.max(t.he.length, t.en.length); j++) await pair(t.he[j] || '', t.runs?.[j] || t.en[j] || '', !!t.runs);
       }
     }
   }

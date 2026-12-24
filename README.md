@@ -29,15 +29,19 @@ To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`
    - `Q:` for Likutei Moharan is `torah.section.paragraph`, and for Tanya `perek.paragraph`.
    - For the parsha and festivals, `Q:` is Hebrew copied exactly from the source, `E:` its translation and `S:` the source.
    - Tanya quotes currently cover Likutei Amarim only. Extend `tools/build.py` before 9 April 2027, when Shaar HaYichud VehaEmunah begins.
-3. Run `python3 tools/build.py`. It checks every quoted passage against its source and must end with `bad 0`.
-4. Run `npm install` and `npm test` to check the pages and a PDF.
+3. Write the explanations that sit inside the text, in `content/notes/<sunday>*.txt`. Each line is `place | words of the English text | explanation`.
+   - The place is `section.paragraph` for Likutei Moharan, the paragraph number for Tanya (counted within that half), and `E` for the parsha and festival quote.
+   - A full sentence is placed after the sentence that holds those words. A short phrase in small letters is placed right after the words, in brackets. Add ` #2` after the words if they appear twice.
+   - The page shows the source in bold and the explanations in regular type. Aim for one short explanation for nearly every paragraph.
+4. Run `python3 tools/build.py`. It checks every quoted passage against its source and must end with `bad 0`.
+5. Run `npm install` and `npm test` to check the pages and a PDF.
 
 `docs/calendar.json` runs to 1 April 2029. `node tools/cal.mjs` rebuilds it.
 
 ## Credits and licences
 
 - Hebrew texts are from [Sefaria](https://www.sefaria.org).
-- Likutei Moharan in English: translated by Moshe Mykoff, Breslov Research Institute, CC BY-NC, via Sefaria. Footnotes and bracket markings are removed.
-- Tanya in English: Kehot Publication Society, CC BY-NC, via Sefaria. Footnotes are removed.
+- Likutei Moharan in English: translated by Moshe Mykoff, Breslov Research Institute, CC BY-NC, via Sefaria. Footnotes and bracket markings are removed, and short explanations are placed between its sentences in regular type.
+- Tanya in English: Kehot Publication Society, CC BY-NC, via Sefaria. Footnotes are removed, and explanations are added in the same way.
 - Because of these licences, the translations may be used for non-commercial purposes only, with attribution.
 - The explanations, and the translations of passages from Sfat Emet, Kedushat Levi, Bnei Yissaschar and Pri Tzadik, are written by Claude, an AI. They have not been reviewed by a rav.

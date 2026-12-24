@@ -49,6 +49,41 @@ def srctext(s):
   k=next(v for a,v in SRC.items() if s.startswith(a))
   if k not in cache: cache[k]=norm(flat(ld(k+'.json')))
   return cache[k]
+# ---- explanations woven into the text: content/notes/<batch>*.txt
+# Lines are "section.paragraph | words of the English text | explanation" (Tanya: "paragraph | ...", parsha and
+# fest: "E | ..."). The explanation is placed right after those words; the source text itself is never changed.
+smart=lambda t:re.sub(r'"','\u201d',re.sub(r"(^|[\s(\u2014\u201c])'(?=\w)",'\\1\u2018',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t))).replace("'",'\u2019')
+plain=lambda t:t.translate(str.maketrans('\u201c\u201d\u2018\u2019\u2013\u2014','""\'\'--'))
+def ends(t):
+  r=[len(t)]
+  for m in re.finditer(r'[.?!\u2026]+[\u201d\u2019)\]]*(?: \([^()]*\d[^()]*\)[.,]?)?(?= [\u201cA-Z\[(\u2026])',t):
+    w=re.search(r'(\S*)$',t[:m.start()]).group(1).lower().strip('([\u201c')
+    if w not in('i.e','e.g','ch','p','cf','viz','loc','cit','etc','r','vs') and t[:m.start()].count('(')<=t[:m.end()].count(')') : r.append(m.end())
+  return sorted(r)
+def notes(batch,days):
+  bad=0;day0=__import__('datetime').date(2026,12,24)
+  for f in sorted(glob.glob(f'{ROOT}/content/notes/{batch}*.txt')):
+    for blk in re.split(r'(?m)^@ ',open(f).read())[1:]:
+      head,*ls=blk.strip().split('\n');d,kind=head.split();n=(__import__('datetime').date.fromisoformat(d)-day0).days
+      if kind not in days.get(d,{}): print('NOTE WITHOUT SHEET',d,kind);bad+=1;continue
+      out={}
+      for l in filter(str.strip,ls):
+        k,a,x=[z.strip() for z in l.split(' | ',2)]
+        t=lm[n%len(lm)]['en'][int(k.split('.')[0])-1][int(k.split('.')[1])-1] if kind=='lm' else ta[n%len(ta)]['en'][int(k)-1] if kind=='tanya' else days[d][kind]['e']
+        m=re.match(r'(.*) #(\d)$',a);nth=0
+        if m: a,nth=m[1],int(m[2])
+        at=[z.end() for z in re.finditer(re.escape(plain(a).lower()),plain(t).lower())]
+        if (len(at)<nth) if nth else len(at)!=1: print('NOTE PLACE',len(at),d,kind,k,a);bad+=1;continue
+        i=at[nth-1 if nth else 0]
+        # An explanation that is a full sentence waits for the end of the sentence; a short one in small letters goes in place, in brackets.
+        if x[0].islower():
+          i+=len(re.match(r'\w*',t[i:]).group());x='('+x+')'
+          if t[i-1] in ',;:': i-=1
+          i+=len(re.match(r'[.?!]*[\u201d\u2019]*',t[i:]).group())
+        else: i=min([e for e in ends(t) if e>=i-1] or [len(t)])
+        out.setdefault(k,[]).append([i,smart(x)])
+      days[d][kind]['n']={k:sorted(v) for k,v in out.items()}
+  return bad
 bad=0
 for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glob.glob(ROOT+'/content/*.txt')}):
   days={}
@@ -72,7 +107,7 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
         if he not in ta[idx]['he']: print('TANYA QUOTE NOT IN HALF',d);bad+=1
         o['q']=he;o['e']=fix(TE[k0][''][c-1][p-1])
       elif norm(o['q']) not in srctext(o['s']): print('QUOTE NOT FOUND',d,kind,o['q']);bad+=1
-      sm=lambda t:re.sub(r'"','\u201d',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t)).replace("'",'\u2019')
+      sm=lambda t:re.sub(r'"','\u201d',re.sub(r"(^|[\s(\u2014\u201c])'(?=\w)",'\\1\u2018',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t))).replace("'",'\u2019')
       for r in 'tip'+('e' if 's' in o else ''): o[r]=sm(o[r]) if r in o else ''
       for b in o['body']:
         for r in b: b[r]=sm(b[r])
@@ -81,6 +116,7 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
       for r in 'tiqep':
         if r not in o: print('MISSING',r,d,kind);bad+=1
       days.setdefault(d,{})[kind]=o
+  bad+=notes(batch,days)
   json.dump(days,open(f'{OUT}sheets/{batch}.json','w'),ensure_ascii=False,indent=0)
   print(batch,{d:list(v) for d,v in days.items()}, {k:round(sum(len(' '.join(x.get('p','') for x in v[k]['body']).split()) for v in days.values() if k in v)/max(1,sum(k in v for v in days.values()))) for k in('lm','tanya','parsha','fest')})
 batches=sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT+'sheets/20*.json'))

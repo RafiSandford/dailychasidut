@@ -37,26 +37,40 @@ async function dayData(date) {
      ref:`${ta.ref}, ${ta.half === 1 ? 'first' : 'second'} half`, src:ta.ref, s:s.tanya, secs:[{he:ta.he, en:ta.en}], credit:'English: Kehot Publication Society (CC BY-NC), via Sefaria'},
     {k:'parsha', he:'פרשת ' + c[3], en:'Parsha', sub:c[2], ref:'Parashat ' + c[2], s:s.parsha}]};
   if (c[5]) out.sheets.push({k:'fest', he:c[6], en:'Festival', sub:c[5], ref:`${c[5]}, ${c[7] > date ? 'on ' + long(c[7]).replace(/ \d{4}$/, '') : 'today'}`, s:s.fest});
+  for (const x of out.sheets) if (x.s?.n) {
+    if (x.secs) x.secs.forEach((t, i) => { t.runs = t.en.map((p, j) => weave(p, x.s.n[x.k === 'lm' ? `${i + 1}.${j + 1}` : `${j + 1}`] || [])); });
+    else x.eRuns = weave(x.s.e, x.s.n.E);
+  }
   return out;
 }
+/* The source text in bold, with the short explanations between its phrases in regular type.
+   notes: [[position, explanation], ...]. Used by both the page and the PDF. */
+function weave(text, notes) {
+  if (!notes) return null;
+  const out = []; let from = 0;
+  for (const [at, note] of notes) { if (at > from) out.push({t:text.slice(from, at).trim(), b:true}); out.push({t:note}); from = at; }
+  if (text.slice(from).trim()) out.push({t:text.slice(from).trim(), b:true});
+  return out;
+}
+const wovenHTML = runs => runs.map((r, i) => (i && !/^[,.;:]/.test(r.t) ? ' ' : '') + (r.b ? `<b>${esc(r.t)}</b>` : `<span class="note-in">${esc(r.t)}</span>`)).join('');
 const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', fest:'#5b2a7a'};
 
 function sheetHTML(x) {
   const s = x.s, text = x.secs;
   let h = '';
   if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
-    ${text ? '<a class="jump" href="#text" data-jump>Go to the full text in Hebrew and English</a>' : ''}
+    ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Go to the full text, with explanations inside it' : 'Go to the full text in Hebrew and English'}</a>` : ''}
     ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
-    <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(s.s || x.src)}</cite></blockquote>
+    <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${x.eRuns ? wovenHTML(x.eRuns) : esc(s.e)}</p><cite>${esc(s.s || x.src)}</cite></blockquote>
     <div class="do"><h3>To do today</h3><p>${esc(s.p)}</p></div>
     ${s.w ? `<div><h3>Words to know</h3><dl>${s.w.map(w => `<dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd>`).join('')}</dl></div>` : ''}</aside></div>`;
   else h += `<article><p class="ref">${esc(x.en)}</p><h2>${esc(x.ref)}</h2><p class="note">${text
     ? 'The explanation for this day has not been written yet. New explanations are added a week at a time. The full text is ready below.'
     : 'The teaching for this day has not been written yet. New teachings are added a week at a time.'}</p></article>`;
-  if (text) h += `<section class="text" id="text"><h3>${esc(x.ref)}</h3><p>${esc(x.credit)}</p>${text.map((t, i) =>
+  if (text) h += `<section class="text${s?.n ? ' woven' : ''}" id="text"><h3>${esc(x.ref)}</h3><p>${s?.n ? 'The text is in bold. The explanations between its lines are in regular type, and were added for this site. ' : ''}${esc(x.credit)}</p>${text.map((t, i) =>
     (text.length > 1 ? `<p class="sec">Section ${i + 1}</p>` : '') +
     Array.from({length: Math.max(t.he.length, t.en.length)}, (_, j) =>
-      `<div class="row"><p lang="he" dir="rtl">${esc(t.he[j])}</p><p>${esc(t.en[j])}</p></div>`).join('')).join('')}</section>`;
+      `<div class="row"><p lang="he" dir="rtl">${esc(t.he[j])}</p><p>${t.runs?.[j] ? wovenHTML(t.runs[j]) : esc(t.en[j])}</p></div>`).join('')).join('')}</section>`;
   return h;
 }
 
