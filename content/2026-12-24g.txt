@@ -1,0 +1,155 @@
+@ 2026-12-24 parsha
+T: The years Yaakov truly lived
+I: Why does the Torah count Yaakov's seventeen years in Egypt separately? On Bereishit 47:28.
+M: PT
+R: Vayechi 1 (its opening part)
+C: Vayechi/0/0 | * | אכן אי' בזוה"ק | Vayechi/0/0 | * | *
+C: Vayechi/0/0 | אכן אי' בזוה"ק | אכן מצינו כמו כן | Vayechi/0/1 | * | *
+C: Vayechi/0/0 | אכן מצינו כמו כן | והנה בריאת העולם | Vayechi/0/2 | * | *
+
+@ 2026-12-25 parsha
+T: Ephraim before Menashe
+I: Hashem prepares the healing before the blow. On Bereishit 48:20, the blessing we give our children on Friday night.
+M: KL
+R: Vayechi, on Bereishit 48:20
+C: Genesis/Vayechi/0
+C: Genesis/Vayechi/1
+
+@ 2026-12-26 parsha
+T: Yaakov's words to his sons
+I: Three short teachings, on Bereishit 49:1, 49:14 and 49:33.
+M: BT
+R: Vayechi
+C: Vayechi/0/0
+C: Vayechi/3/0
+C: Vayechi/5/0
+
+@ 2026-12-27 parsha
+T: The name belongs to the soul
+I: Who is called "Israel," who is called "Yaakov," and why do they go down to Egypt together? On Shemot 1:1.
+M: NE
+R: Shemot, on Shemot 1:1
+C: Sefer Shemot/Shemot/3/0
+C: Sefer Shemot/Shemot/3/1
+
+@ 2026-12-28 parsha
+T: The treasure hidden in Egypt
+I: What was Pharaoh really afraid of? On Shemot 1:10-12.
+M: SE
+R: Shemot 5640 (1880)
+C: Exodus/Shemot/9/1
+
+@ 2026-12-29 parsha
+T: "And Hashem knew"
+I: To know someone is to be joined to them. A parable about a poor man and a rich man, on Shemot 2:25.
+M: KL
+R: Shemot, on Shemot 2:25
+C: Exodus/Shemot/8
+
+@ 2026-12-30 parsha
+T: The good that nobody could see
+I: Every one of them had turned back to Hashem, and none of them knew it. On Shemot 2:25 and 3:12.
+M: SE
+R: Shemot 5640 (1880), the second teaching
+C: Exodus/Shemot/9/2
+
+@ 2026-12-31 parsha
+T: A fire among the thorns
+I: What Moshe saw in the burning bush, as work on our own character. On Shemot 3:2-5.
+M: NE
+R: Shemot, on Shemot 3:2
+C: Sefer Shemot/Shemot/11/0
+C: Sefer Shemot/Shemot/11/1
+C: Sefer Shemot/Shemot/11/2
+
+@ 2027-01-01 parsha
+T: "I have surely seen"
+I: How Hashem heard the cry of the slaves, and how to ask Him for help. On Shemot 3:7-9.
+M: KL
+R: Shemot, on Shemot 3:7
+C: Exodus/Shemot/12
+
+@ 2027-01-02 parsha
+T: Simple faith, and the exile inside
+I: Three short teachings for Shabbat Shemot: one on Shemot 3:6, and two on exile and redemption.
+M: BT
+R: Shemot
+C: Shemot/9/0
+C: Shemot/4/0
+C: Shemot/5/0
+
+@ 2026-12-25 fest
+T: A prayer for an etrog
+I: Why the Mishnah says "new year of the tree," and not "of the trees."
+M: BY
+R: Shevat 2:2
+C: Shevat/1/1/0
+
+@ 2026-12-26 fest
+T: The moon of Shevat, Shammai and Hillel
+I: Two schools gave two dates for the new year of the tree, the first of the month and the fifteenth.
+M: BY
+R: Shevat 2:4
+C: Shevat/1/3/0
+
+@ 2026-12-27 fest
+T: The sign of the bucket
+I: The sign of the month of Shevat is a bucket for drawing water.
+M: BY
+R: Shevat 1:2
+C: Shevat/0/1/0
+
+@ 2026-12-28 fest
+T: The month of Asher
+I: Why Shevat belongs to the tribe whose land was full of olive oil.
+M: BY
+R: Shevat 1:8
+C: Shevat/0/7/0
+
+@ 2026-12-29 fest
+T: What feeds the soul when we eat a fruit?
+I: On Devarim 8:3, "man does not live by bread alone." Tu BiShvat is a day of blessings over fruit, and this teaching is about that blessing.
+M: BT
+R: Eikev
+C: Eikev/1/0
+C: Eikev/1/1
+
+@ 2026-12-30 fest
+T: The king's lost gem
+I: The teaching about the blessing over food continues with a parable.
+M: BT
+R: Eikev (continued)
+C: Eikev/1/2
+C: Eikev/1/3
+C: Eikev/1/4
+
+@ 2026-12-31 fest
+T: Adam and the fruit of the trees
+I: Food as it was in Gan Eden, and as it will be again.
+M: PT
+R: Tu BiShvat 1, first part
+C: Tu BiShvat/0/1 | * | ובעצרת על פירות | Tu BiShvat/0/1 | * | (b)
+C: Tu BiShvat/0/1 | ובעצרת על פירות | ובשבט הוא על ידי | Tu BiShvat/0/1 | (b) | (c)
+C: Tu BiShvat/0/1 | ובשבט הוא על ידי | והנה אדם הראשון | Tu BiShvat/0/1 | (c) | (d)
+C: Tu BiShvat/0/1 | והנה אדם הראשון | ואיתא בתוק"ז | Tu BiShvat/0/1 | (d) | (e)
+C: Tu BiShvat/0/1 | ואיתא בתוק"ז | ואיתא מהאריז"ל | Tu BiShvat/0/1 | (e) | (f)
+
+@ 2027-01-01 fest
+T: Shevat, and the healing of the heart
+I: Why the plague of locusts belongs to this month, and what it has to do with eating.
+M: PT
+R: Tu BiShvat 1, second part
+C: Tu BiShvat/0/1 | ואיתא מהאריז"ל | וידוע דחטא | Tu BiShvat/0/1 | (f) | (g)
+C: Tu BiShvat/0/1 | וידוע דחטא | והמכות שהיה | Tu BiShvat/0/1 | (g) | (h)
+C: Tu BiShvat/0/1 | והמכות שהיה | ולזה היה מכת | Tu BiShvat/0/1 | (h) | (i)
+C: Tu BiShvat/0/1 | ולזה היה מכת | ואחר כך בחדש אדר | Tu BiShvat/0/1 | (i) | (j)
+
+@ 2027-01-02 fest
+T: From Shevat to Purim, Pesach and Shavuot
+I: How the new year of the tree leads into the months that follow it.
+M: PT
+R: Tu BiShvat 1, third part
+C: Tu BiShvat/0/1 | ואחר כך בחדש אדר | ומסמך גאולה | Tu BiShvat/0/1 | (j) | (k)
+C: Tu BiShvat/0/1 | ומסמך גאולה | ובעצרת זמן | Tu BiShvat/0/1 | (k) | (l)
+C: Tu BiShvat/0/1 | ובעצרת זמן | ובשבט לב"ש | Tu BiShvat/0/1 | (l) | (m)
+C: Tu BiShvat/0/1 | ובשבט לב"ש | ובסוף סוטה | Tu BiShvat/0/1 | (m) | *

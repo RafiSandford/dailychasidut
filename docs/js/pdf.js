@@ -21,10 +21,13 @@ async function makePDF(days, full, progress) {
     font(o); const space = c.measureText(' ').width, lines = []; let line = [], n = 0;
     for (const r of runs) {
       font({...o, weight: r.b ? 700 : 400});
-      r.t.split(/\s+/).forEach((word, i) => {
-        const wide = c.measureText(word).width, glue = !i && /^[,.;:]/.test(word) ? 0 : space;
-        if (line.length && n + glue + wide > w * S) { lines.push(line); line = []; n = 0; }
-        const x = line.length ? n + glue : 0; line.push({word, x, b: r.b}); n = x + wide;
+      r.t.split('\n').forEach((part, k) => {
+        if (k && line.length) { lines.push(line); line = []; n = 0; }
+        part.split(/\s+/).filter(Boolean).forEach((word, i) => {
+          const wide = c.measureText(word).width, glue = !i && /^[,.;:]/.test(word) ? 0 : space;
+          if (line.length && n + glue + wide > w * S) { lines.push(line); line = []; n = 0; }
+          const x = line.length ? n + glue : 0; line.push({word, x, b: r.b}); n = x + wide;
+        });
       });
     }
     if (line.length) lines.push(line); return lines;
@@ -78,18 +81,24 @@ async function makePDF(days, full, progress) {
       await para(s.p, {size: 12, italic: 1, lead: 1.5, keep: 4}, M + 8, W - 2 * M - 16, 5);
       await para(s.q, {size: 14, he: 1, lead: 1.5}, M + 8, W - 2 * M - 16, 1);
       await para(`${s.e} (${s.v})`, {size: 10.5}, M + 8, W - 2 * M - 16, 4);
+    } else if (s?.a) {
+      await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2);
+      await para(s.a[0], {size: 15, weight: 700, face: HE, lead: 1.2, color: wine}, M, W - 2 * M, .3);
+      await para(`${s.a[3]}, ${s.a[6]}`, {size: 11, weight: 600}, M, W - 2 * M, 2.5);
+      await para(s.i, {size: 11.5, italic: 1}, M, W - 2 * M, 3);
+      await box([[`${s.a[1]}, ${s.a[4]}`, {size: 13, he: 1, lead: 1.4}], [s.a[2], {size: 9.5}]], '#eef2f9');
     } else if (s) {
       await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2.5);
       await para(s.i, {size: 11.5, italic: 1}, M, W - 2 * M, 4);
-      await box([[s.q, {size: 14, he: 1, lead: 1.45}], [x.eRuns || s.e, {size: 10}], [x.k === 'ns' ? s.v : s.s || x.src, {size: 8.5, color: soft}]], '#eef2f9');
+      await box([[s.q, {size: 14, he: 1, lead: 1.45}], [s.e, {size: 10}], [x.k === 'ns' ? s.v : s.s || x.src, {size: 8.5, color: soft}]], '#eef2f9');
       y += 1;
       for (const b of s.body) b.h ? await para(b.h, {size: 14, weight: 700, face: HE, lead: 1.25, keep: 14}, M, W - 2 * M, .8) : await para(b.p, {size: 10.5}, M, W - 2 * M, 2.4);
       await box([['To do today', {size: 13, weight: 700, face: HE, lead: 1.2}], [s.p, {size: 10.5}]], '#f8e9ed');
       if (s.w) { await para('Words to know', {size: 13, weight: 700, face: HE, lead: 1.25, keep: 8}, M, W - 2 * M, .8); for (const w of s.w) await para(`${w[0]}: ${w[1]}`, {size: 9.5}, M, W - 2 * M, .6); }
     }
-    if (x.secs && (full || !s)) {
-      await room(40); y += 6;
-      await para('The full text', {size: 17, weight: 700, face: HE, lead: 1.2}, M, W - 2 * M, .5);
+    if (x.secs && (full || !s || s.a)) {
+      await room(40); y += s?.a ? 2 : 6;
+      await para(s?.a ? 'The dvar Torah, word for word' : 'The full text', {size: 17, weight: 700, face: HE, lead: 1.2}, M, W - 2 * M, .5);
       if (s?.n) await para('The text is in bold. The explanations between its lines are in regular type, and were added for these sheets.', {size: 9.5}, M, W - 2 * M, 1);
       await para(x.credit, {size: 8.5, color: soft}, M, W - 2 * M, 2);
       for (const t of x.secs) {

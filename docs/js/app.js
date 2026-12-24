@@ -26,6 +26,8 @@ async function sheetsFor(date) {
   const file = list.filter(f => f <= date).sort().pop();
   return file ? (await load(`sheets/${file}.json`))[date] || {} : {};
 }
+/* A dvar Torah is copied word for word. a = [author, in Hebrew, who the author was, sefer, in Hebrew, translator, place]; x = rows of Hebrew and English. */
+const dvar = s => s?.a ? {s, secs:[{he:s.x.map(v => v[0]), en:s.x.map(v => v[1])}], credit:`${s.a[0]}, ${s.a[3]}, ${s.a[6]}. Hebrew text and English translation via Sefaria. English: ${s.a[5]}.`} : {s};
 /* Everything one day needs, used by both the page and the PDF. */
 async function dayData(date) {
   const n = dayNo(date), c = cal[date], s = await sheetsFor(date);
@@ -41,15 +43,14 @@ async function dayData(date) {
      s:s.lm, secs, credit:'English: Moshe Mykoff, Breslov Research Institute (CC BY-NC), via Sefaria'},
     {k:'tanya', he:'תניא', en:'Tanya', sub:ta.ref.split(', ').slice(1).join(', ').replace('Likutei Amarim, ', '') + ', part ' + ta.half,
      ref:`${ta.ref}, ${ta.half === 1 ? 'first' : 'second'} half`, src:ta.ref, s:s.tanya, secs:[{he:ta.he, en:ta.en}], credit:'English: Kehot Publication Society (CC BY-NC), via Sefaria'},
-    {k:'parsha', he:'פרשת ' + c[3], en:'Parsha', sub:c[2], ref:'Parashat ' + c[2], s:s.parsha}]};
+    {k:'parsha', he:'פרשת ' + c[3], en:'Parsha', sub:c[2], ref:'Parashat ' + c[2], ...dvar(s.parsha)}]};
   const ns = s.ns;
   out.sheets.push({k:'ns', he:'נתיבות שלום', en:'Nesivos Shalom', sub:c[2], ref:`Nesivos Shalom on Parashat ${c[2]}`, src:ns?.v, s:ns, secs:ns && [{he:ns.x.map(v => v[0]), en:ns.x.map(v => v[1])}],
     credit:ns && `Verses: ${ns.x.map(v => v[2]).join(', ')}. ${ns.s}. The teaching is explained here in our own words. The sefer itself is under copyright, so its text is not copied.`});
-  if (c[5]) out.sheets.push({k:'fest', he:c[6], en:'Festival', sub:c[5], ref:`${c[5]}, ${c[7] > date ? 'on ' + long(c[7]).replace(/ \d{4}$/, '') : 'today'}`, s:s.fest});
+  if (c[5]) out.sheets.push({k:'fest', he:c[6], en:'Festival', sub:c[5], ref:`${c[5]}, ${c[7] > date ? 'on ' + long(c[7]).replace(/ \d{4}$/, '') : 'today'}`, ...dvar(s.fest)});
   out.sheets.push({k:'sleep', he:'לילה טוב', en:'Bedtime', sub:'Read in bed', ref:'A quiet read for tonight', s:s.sleep});
   for (const x of out.sheets) if (x.s?.n) {
-    if (x.secs) x.secs.forEach(t => { t.runs = t.en.map((p, j) => weave(p, x.s.n[x.k === 'lm' ? `${t.no}.${t.at[j]}` : `${j + 1}`] || [])); });
-    else x.eRuns = weave(x.s.e, x.s.n.E);
+    x.secs.forEach(t => { t.runs = t.en.map((p, j) => weave(p, x.s.n[x.k === 'lm' ? `${t.no}.${t.at[j]}` : `${j + 1}`] || [])); });
   }
   return out;
 }
@@ -57,9 +58,9 @@ async function dayData(date) {
    notes: [[position, explanation], ...]. Used by both the page and the PDF. */
 function weave(text, notes) {
   if (!notes) return null;
-  const out = []; let from = 0;
-  for (const [at, note] of notes) { if (at > from) out.push({t:text.slice(from, at).trim(), b:true}); out.push({t:note}); from = at; }
-  if (text.slice(from).trim()) out.push({t:text.slice(from).trim(), b:true});
+  const out = [], trim = t => t.trimEnd().replace(/^[^\S\n]+/, ''); let from = 0; // a new line inside the text is kept
+  for (const [at, note] of notes) { if (at > from) out.push({t:trim(text.slice(from, at)), b:true}); out.push({t:note}); from = at; }
+  if (text.slice(from).trim()) out.push({t:trim(text.slice(from)), b:true});
   return out;
 }
 const wovenHTML = runs => runs.map((r, i) => (i && !/^[,.;:]/.test(r.t) ? ' ' : '') + (r.b ? `<b>${esc(r.t)}</b>` : `<span class="note-in">${esc(r.t)}</span>`)).join('');
@@ -69,7 +70,8 @@ const COLORS = {lm:'#7c1230', tanya:'#23262e', parsha:'#17583f', ns:'#80500f', f
 function sourceList(x) {
   const s = x.s, out = {items: s?.r || [], more: ''};
   if (s?.c?.length) out.more = `Quoted inside today’s text: ${s.c.join('; ')}.`;
-  out.own = x.k === 'sleep' ? 'The small details, and the thoughts between the parts of the story, are Claude’s own.'
+  out.own = s?.a ? `The title, the line under it, the few words about the author${s.n ? ' and the notes in regular type inside the text' : ''} are Claude’s. The dvar Torah itself is ${s.a[0].replace(/^The /, 'the ')}’s, in the translation named above.`
+    : x.k === 'sleep' ? 'The small details, and the thoughts between the parts of the story, are Claude’s own.'
     : `Everything else${s?.n ? ', including the notes inside the text' : ''}, the comparisons from daily life and “To do today”, is Claude’s own explanation.`;
   return out;
 }
@@ -82,16 +84,18 @@ function sheetHTML(x) {
     <p class="hush">${esc(s.p)}</p>
     <blockquote><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(s.v)}</cite></blockquote>
     ${sourcesHTML(x)}</article>`;
-  if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
+  if (s?.a) h += `<div class="lead torah"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="by">${esc(s.a[0])}</p><p class="from">${esc(s.a[3])}, ${esc(s.a[6])}</p><p class="idea">${esc(s.i)}</p></article>
+    <aside><div class="q"><p lang="he" dir="rtl">${esc(s.a[1])}<br>${esc(s.a[4])}</p><p>${esc(s.a[2])}</p></div></aside></div>`;
+  else if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
     ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Read the text with explanations inside' : 'Go to the full text in Hebrew and English'}</a>` : ''}
     ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
-    <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${x.eRuns ? wovenHTML(x.eRuns) : esc(s.e)}</p><cite>${esc(x.k === 'ns' ? s.v : s.s || x.src)}</cite></blockquote>
+    <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(x.k === 'ns' ? s.v : s.s || x.src)}</cite></blockquote>
     <div class="do"><h3>To do today</h3><p>${esc(s.p)}</p></div>
     ${s.w ? `<div><h3>Words to know</h3><dl>${s.w.map(w => `<dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd>`).join('')}</dl></div>` : ''}</aside></div>`;
   else h += `<article><p class="ref">${esc(x.en)}</p><h2>${esc(x.ref)}</h2><p class="note">${text
     ? 'The explanation for this day has not been written yet. New explanations are added a week at a time. The full text is ready below.'
     : 'The teaching for this day has not been written yet. New teachings are added a week at a time.'}</p></article>`;
-  if (text) h += `<section class="text${s?.n ? ' woven' : ''}" id="text"><h3>${esc(x.ref)}</h3><p>${s?.n ? 'The text is in bold. The explanations between its lines are in regular type, and were added for this site. ' : ''}${esc(x.credit)}</p>${text.map(t =>
+  if (text) h += `<section class="text${s?.n ? ' woven' : ''}" id="text"><h3>${esc(s?.a ? 'The dvar Torah, word for word' : x.ref)}</h3><p>${s?.n ? 'The text is in bold. The explanations between its lines are in regular type, and were added for this site. ' : ''}${esc(x.credit)}</p>${text.map(t =>
     (t.no ? `<p class="sec">Section ${t.no}</p>` : '') +
     Array.from({length: Math.max(t.he.length, t.en.length)}, (_, j) =>
       `<div class="row"><p lang="he" dir="rtl">${esc(t.he[j])}</p><p>${t.runs?.[j] ? wovenHTML(t.runs[j]) : esc(t.en[j])}</p></div>`).join('')).join('')}</section>`;

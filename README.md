@@ -4,7 +4,7 @@ A printable daily learning website, with Hebrew text, English translation and En
 
 - **Likutei Moharan**: half a Torah a day (745 days). Very short Torahs, under 80 Hebrew words or a single paragraph, are learned whole. `docs/texts/lm-days.json` holds the division, made by `tools/build.py`.
 - **Tanya**: half a perek a day (238 days)
-- **Parsha**: a daily Chassidic dvar Torah (Israel calendar)
+- **Parsha**: a daily dvar Torah (Israel calendar), word for word from a well-known Chassidic master who is named on the page
 - **Festivals**: a daily teaching from about a month before
 
 The cycles began on 24 December 2026.
@@ -28,10 +28,10 @@ To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`
 2. Read the whole Torah (each day covers half of it), half-perek and other sources, then write the week in `content/<sunday>.txt` in the same format as the files there. Each block starts with `@ DATE lm|tanya|parsha|fest`, then `T:` title, `I:` main idea, `Q:` key passage, `#` headings and paragraphs, `P:` practice and `W:` terms.
    - The Likutei Moharan explanation is about 550 to 700 words for each half. `content/drafts/` has short earlier drafts for Torahs 6 to 10.
    - `Q:` for Likutei Moharan is `torah.section.paragraph`, taken from that day's half, and for Tanya `perek.paragraph`.
-   - For the parsha and festivals, `Q:` is Hebrew copied exactly from the source, `E:` its translation and `S:` the source.
+   - The parsha and festivals are copied word for word; see "Divrei Torah" below.
    - Tanya quotes currently cover Likutei Amarim only. Extend `tools/build.py` before 9 April 2027, when Shaar HaYichud VehaEmunah begins.
 3. Write the explanations that sit inside the text, in `content/notes/<sunday>*.txt`. Each line is `place | words of the English text | explanation`.
-   - The place is `section.paragraph` for Likutei Moharan, the paragraph number for Tanya (counted within that half), and `E` for the parsha and festival quote.
+   - The place is `section.paragraph` for Likutei Moharan, the paragraph number for Tanya (counted within that half), and the row number for the parsha and festivals.
    - A full sentence is placed after the sentence that holds those words. A short phrase in small letters is placed right after the words, in brackets. Add ` #2` after the words if they appear twice.
    - The page shows the source in bold and the explanations in regular type. Aim for one or two short explanations in nearly every paragraph.
 4. Run `python3 tools/build.py`. It checks every quoted passage against its source and must end with `bad 0`.
@@ -45,7 +45,8 @@ To host it on GitHub Pages, choose Settings, Pages, Deploy from a branch, `main`
 - Likutei Moharan in English: translated by Moshe Mykoff, Breslov Research Institute, CC BY-NC, via Sefaria. Footnotes and bracket markings are removed, and short explanations are placed between its sentences in regular type.
 - Tanya in English: Kehot Publication Society, CC BY-NC, via Sefaria. Footnotes are removed, and explanations are added in the same way.
 - Because of these licences, the translations may be used for non-commercial purposes only, with attribution.
-- The explanations, and the translations of passages from Sfat Emet, Kedushat Levi, Bnei Yissaschar and Pri Tzadik, are written by Claude, an AI. They have not been reviewed by a rav.
+- Divrei Torah: Kedushat Levi translated by Rabbi Eliyahu Munk (CC BY); Baal Shem Tov translated by Rabbi Eliezer Shore, 2012 (CC BY-NC, footnotes removed); Noam Elimelech, Sfat Emet, Pri Tzadik and Bnei Yissaschar in Sefaria community translations (CC0).
+- The explanations are written by Claude, an AI. They have not been reviewed by a rav.
 
 ## Bedtime reads (kind `sleep`)
 Rafi asked for a daily read in bed: "not too stimulating for the brain", relaxing, "interesting and insightful but cute". One for every night, 700 to 830 words ("longer with more depth", Rafi, 24 Dec 2026): the story, a slow look at what it means, and usually a second source that adds something.
@@ -66,3 +67,11 @@ Rafi asked for one parsha teaching from the Nesivos Shalom a day, in the format 
 - content/sources/<batch>.txt: `@ DATE kind`, then lines `reference = what comes from it`. The build fails ("NO SOURCES") if any sheet has none. They show at the end of each page and in the PDF, with a line that says what is Claude's own.
 - List only references that you opened and that say it (look them up in Sefaria's export). In the explanations and in the notes inside the text, do not write "the Sages say" or "it is known" without a source in the list. If you can't find one, reword it as your own explanation or take it out.
 - The references printed inside a Likutei Moharan text are added by the build. For Nesivos Shalom, name the essay or article that was read.
+
+## Divrei Torah, parsha and festival (Rafi, 24 Dec 2026: "copied and pasted from a certified Mashpia and state who it's from"; asked who: "Well known chasidut mashpiim")
+Never write our own dvar Torah and never type the text by hand. build.py copies Hebrew and English from the source files, and shows the author, sefer, place and translator.
+- Block: `@ DATE parsha` (or `fest`), `T:` a plain title, `I:` one line on the subject and the pasuk, `M:` the sefer's code, `R:` the place in the sefer, and one or more rows, each `C: Exodus/Shemot/12` (path in the source file, counted from 0). To take part of a paragraph: `C: path | from these words | up to these words | English path | from | up to` (`*` = the start or the end). Model: content/2026-12-24g.txt.
+- Codes (WORK in build.py): KL Kedushat Levi (Munk, CC BY), BT Baal Shem Tov (Shore, CC BY-NC), NE Noam Elimelech, SE Sfat Emet, PT Pri Tzadik, BY Bnei Yissaschar (these four: Sefaria Community Translation, CC0). KL and BT cover every parsha; the others are partial. More CC0 translations by well-known masters can be added after checking the `license` field: Me'or Einayim, Torah Ohr, Tiferet Shlomo, Shem MiShmuel. Do NOT use Sefat Emet by Dan Levy (licence unknown) or the machine translation "OpenAI, 2024".
+- Living and recent mashpiim are under copyright: at most a short credited quote with a link, unless they give permission for the full text.
+- Read Hebrew and English side by side first. Choose passages where they match, and rows that cover the same words. Vary the authors through the week, and do not repeat a passage.
+- Light notes in regular type still go inside the text: content/notes, `@ DATE parsha`, `row number | words | explanation`, two to five a day. The sources list is filled in by itself; add lines in content/sources only for extra sources used in the notes.

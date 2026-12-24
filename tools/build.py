@@ -53,11 +53,6 @@ print(len(lm),'torahs in',len(LD),'days,',len(ta),'tanya days')
 for nm,arr in(('lm',lm),('tanya',ta)):
   for i in range(0,len(arr),25):
     json.dump(arr[i:i+25],open(f'{OUT}texts/{nm}-{i//25:02d}.json','w'),ensure_ascii=False,separators=(',',':'))
-# ---- sources for quote verification
-norm=lambda s:re.sub(r'[^א-ת]','',cl(s))
-SRC={'Sfat Emet':'se_he','Kedushat Levi':'kl_he','Bnei Yissaschar':'by_he','Pri Tzadik':'pt_he',"Me'or Einayim":'me_he','Noam Elimelech':'ne_he','Degel Machaneh Ephraim':'dg_he','Mei HaShiloach':'mh_he','Torah Ohr':'to_he','Likutei Moharan':'lm_he'}
-def flat(x): return x if isinstance(x,str) else ' '.join(flat(i) for i in (x.values() if isinstance(x,dict) else x))
-cache={}
 def verse(r): # 'ex.3.7' -> the vowelled Hebrew verse, without cantillation; the Name is written ה׳
   bk,c,v=r.split('.');x=cl(ld(bk+'_he.json')[int(c)-1][int(v)-1])
   x=re.sub(r'\([^)]*\) *(?=\[)|[][]','',__import__('html').unescape(x).replace('\u2009',''))  # keep the qere, not the ketiv
@@ -65,18 +60,33 @@ def verse(r): # 'ex.3.7' -> the vowelled Hebrew verse, without cantillation; the
   x=re.sub('[\u0591-\u05af\u05bd\u05bf\u05c0\u034f\u200d]','',x).replace('\u05c7','\u05b8')
   return re.sub(r'\s+',' ',re.sub(r'י[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*ו[\u05b0-\u05bc]*ה[\u05b0-\u05bc]*','ה׳',x)).strip()
 BOOK={'gn':'Bereishit','ex':'Shemot','le':'Vayikra','nu':'Bamidbar','dt':'Devarim','is':'Yeshayahu','ps':'Tehillim','pr':'Mishlei','so':'Shir HaShirim'}
-def srctext(s):
-  k=next(v for a,v in SRC.items() if s.startswith(a))
-  if k not in cache: cache[k]=norm(flat(ld(k+'.json')))
-  return cache[k]
+# ---- divrei Torah (parsha, fest): copied word for word from the source files, never typed in by hand
+# code: Hebrew file, English file, author, author in Hebrew, who the author was, sefer, sefer in Hebrew, translator and licence
+SFC='Sefaria Community Translation (public domain, CC0)'
+WORK={
+ 'KL':('kl_he','kl_en','Rabbi Levi Yitzchak of Berditchev','רבי לוי יצחק מברדיטשוב','1740 to 1809. A student of the Maggid of Mezritch, known for pleading the cause of every Jew before Hashem.','Kedushat Levi','קדושת לוי','Rabbi Eliyahu Munk (CC BY). It is a free translation, and words in square brackets marked “Ed.” are the translator’s'),
+ 'BT':('bt_he','bt_en','The Baal Shem Tov','רבי ישראל בעל שם טוב','Rabbi Yisrael ben Eliezer, about 1698 to 1760, the founder of Chasidut. He left no sefer of his own. These teachings were written down by his students and later gathered into one collection.','Sefer Baal Shem Tov','ספר בעל שם טוב','Rabbi Eliezer Shore, 2012 (CC BY-NC), with his footnotes left out'),
+ 'NE':('ne_he','ne_en','Rabbi Elimelech of Lizhensk','רבי אלימלך מליזענסק','1717 to 1787. A student of the Maggid of Mezritch, and the teacher of many of the first Rebbes of Poland and Galicia.','Noam Elimelech','נועם אלימלך',SFC),
+ 'SE':('se_he','se_enc','Rabbi Yehudah Aryeh Leib Alter of Ger','רבי יהודה אריה ליב אלתר מגור','1847 to 1905. The second Rebbe of Ger, called the Sfat Emet after his sefer.','Sfat Emet','שפת אמת',SFC),
+ 'PT':('pt_he','pt_en','Rabbi Tzadok HaKohen of Lublin','רבי צדוק הכהן מלובלין','1823 to 1900. A student of the Izhbitzer Rebbe, and later Rebbe in Lublin.','Pri Tzadik','פרי צדיק',SFC+', partly shortened by its translator'),
+ 'BY':('by_he','by_en','Rabbi Tzvi Elimelech of Dinov','רבי צבי אלימלך מדינוב','1783 to 1841. A student of the Chozeh of Lublin, called the Bnei Yissaschar after his sefer.','Bnei Yissaschar','בני יששכר',SFC)}
+def copied(f,path,a='*',b='*'): # the paragraph at path, or only the part from the words a up to the words b
+  import html
+  x=ld(f+'.json')
+  for k in path.split('/'): x=x[int(k)] if k.isdigit() else x[k]
+  x=re.sub(r'<sup class="footnote-marker">.*?</sup>','',x);x=re.sub(r'<i class="footnote">(?:<i\b[^>]*>(?:(?!</?i\b).)*</i>|(?!</?i\b).)*</i>','',x)
+  x=html.unescape(re.sub('<[^>]+>','',re.sub(r'\s*<br ?/?>\s*','\x00',x)));x=re.sub('[\u200e\u200f\u202a-\u202e]','',x)
+  x=re.sub(' ?\x00 ?','\n',re.sub(r'\s+',' ',x)).strip()
+  for m in (a,b): assert m=='*' or x.count(m)==1,('WORDS',path,m,x.count(m))
+  return x[0 if a=='*' else x.index(a):len(x) if b=='*' else x.index(b)].strip()
 # ---- explanations woven into the text: content/notes/<batch>*.txt
-# Lines are "section.paragraph | words of the English text | explanation" (Tanya: "paragraph | ...", parsha and
-# fest: "E | ..."). The explanation is placed right after those words; the source text itself is never changed.
+# Lines are "section.paragraph | words of the English text | explanation" (Tanya: "paragraph | ...", ns, parsha
+# and fest: the number of the row). The explanation is placed right after those words; the source text itself is never changed.
 smart=lambda t:re.sub(r'"','\u201d',re.sub(r"(^|[\s(\u2014\u201c])'(?=\w)",'\\1\u2018',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t))).replace("'",'\u2019')
 plain=lambda t:t.translate(str.maketrans('\u201c\u201d\u2018\u2019\u2013\u2014','""\'\'--'))
 def ends(t):
   r=[len(t)]
-  for m in re.finditer(r'[.?!\u2026]+[\u201d\u2019)\]]*(?: \([^()]*\d[^()]*\)[.,]?)?(?= [\u201cA-Z\[(\u2026])',t):
+  for m in re.finditer(r'[.?!\u2026]+[\u201d\u2019)\]]*(?: \([^()]*\d[^()]*\)[.,]?)?(?=\s[\u201cA-Z\[(\u2026])',t):
     w=re.search(r'(\S*)$',t[:m.start()]).group(1).lower().strip('([\u201c')
     if w not in('i.e','e.g','ch','p','cf','viz','loc','cit','etc','r','vs') and t[:m.start()].count('(')<=t[:m.end()].count(')') : r.append(m.end())
   return sorted(r)
@@ -89,7 +99,7 @@ def notes(batch,days):
       out={}
       for l in filter(str.strip,ls):
         k,a,x=[z.strip() for z in l.split(' | ',2)]
-        t=lm[LD[n%len(LD)][0]]['en'][int(k.split('.')[0])-1][int(k.split('.')[1])-1] if kind=='lm' else ta[n%len(ta)]['en'][int(k)-1] if kind=='tanya' else days[d][kind]['x'][int(k)-1][1] if kind=='ns' else days[d][kind]['e']
+        t=lm[LD[n%len(LD)][0]]['en'][int(k.split('.')[0])-1][int(k.split('.')[1])-1] if kind=='lm' else ta[n%len(ta)]['en'][int(k)-1] if kind=='tanya' else days[d][kind]['x'][int(k)-1][1]
         m=re.match(r'(.*) #(\d)$',a);nth=0
         if m: a,nth=m[1],int(m[2])
         at=[z.end() for z in re.finditer(re.escape(plain(a).lower()),plain(t).lower())]
@@ -111,7 +121,7 @@ def sources(batch,days):
     for blk in re.split(r'(?m)^@ ',open(f).read())[1:]:
       head,*ls=blk.strip().split('\n');d,kind=head.split()
       if kind not in days.get(d,{}): print('SOURCES WITHOUT SHEET',d,kind);bad+=1;continue
-      days[d][kind]['r']=[[smart(z.strip()) for z in l.split(' = ',1)] for l in ls if l.strip()]
+      days[d][kind]['r']=days[d][kind].get('r',[])+[[smart(z.strip()) for z in l.split(' = ',1)] for l in ls if l.strip()]
   for d in days:
     for kind,o in days[d].items():
       if not o.get('r') or any(len(z)!=2 for z in o['r']): print('NO SOURCES',d,kind);bad+=1
@@ -131,12 +141,13 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
     for blk in re.split(r'(?m)^@ ',open(f).read())[1:]:
       head,*ls=blk.strip().split('\n');d,kind=head.split();o={'body':[],'w':[]}
       for l in ls:
-        m=re.match(r'([TIQESPWVX]): (.*)',l)
+        m=re.match(r'([TIQESPWVXMRC]): (.*)',l)
         if m:
           a,v=m.groups()
           if a=='W': o['w'].append([x.strip() for x in v.split(' = ',1)])
           elif a=='X': # Nesivos Shalom: a verse and its translation; Q is the number of the one to quote
             r,t=v.split(' = ',1);z=r.split('.');o.setdefault('x',[]).append([verse(r),smart(t),f'{BOOK[z[0]]} {z[1]}:{z[2]}'])
+          elif a=='C': o.setdefault('c',[]).append(v)
           else: o[a.lower()]=v.strip()
         elif l.startswith('# '): o['body'].append({'h':l[2:]})
         elif l.strip(): o['body'].append({'p':l.strip()})
@@ -152,14 +163,22 @@ for batch in sorted({re.sub(r'[a-z]?\.txt$','',os.path.basename(f)) for f in glo
       elif kind=='sleep': # bedtime read: Q is a verse, ps.chapter.verse (Tehillim) or pr.chapter.verse (Mishlei)
         o['q']=verse(o['q'])
       elif kind=='ns': o['q'],o['e'],o['v']=o['x'][int(o['q'])-1]
-      elif norm(o['q']) not in srctext(o['s']): print('QUOTE NOT FOUND',d,kind,o['q']);bad+=1
+      else: # parsha, fest: M = author and sefer, R = place, C = "path" or "path | from | up to | English path | from | up to"
+        he,en,who,whoHe,bio,sefer,seferHe,tr=WORK[o.pop('m')];o['x']=[]
+        for l in o.pop('c'):
+          z=[q.strip() for q in l.split(' | ')]
+          o['x'].append([copied(he,*z[:3]),copied(en,*(z[3:] or z))])
+        for z in o['x']:
+          if not z[0] or not z[1]: print('EMPTY ROW',d,kind);bad+=1
+        o['a']=[who,whoHe,bio,sefer,seferHe,tr,o['r']]
+        o['r']=[[f"{who}, {sefer}, {o['r']}",'the dvar Torah on this page, copied word for word. Hebrew text from Sefaria'],['English translation',tr+', from Sefaria']]
       sm=lambda t:re.sub(r'"','\u201d',re.sub(r"(^|[\s(\u2014\u201c])'(?=\w)",'\\1\u2018',re.sub(r'(^|[\s(\u2014])"','\\1\u201c',t))).replace("'",'\u2019')
-      for r in 'tip'+('e' if 's' in o else ''): o[r]=sm(o[r]) if r in o else ''
+      for r in 'ti'if 'a' in o else 'tip'+('e' if 's' in o else ''): o[r]=sm(o[r]) if r in o else ''
       for b in o['body']:
         for r in b: b[r]=sm(b[r])
       o['w']=[[sm(z) for z in x] for x in o['w']]
       if not o['w']: del o['w']
-      for r in 'tiqep':
+      for r in 'ti' if 'a' in o else 'tiqep':
         if r not in o: print('MISSING',r,d,kind);bad+=1
       days.setdefault(d,{})[kind]=o
   bad+=notes(batch,days)

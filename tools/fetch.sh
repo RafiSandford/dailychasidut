@@ -17,6 +17,13 @@ g dg_he.json "Other%20Chasidut%20Works/Degel%20Machaneh%20Ephraim/Hebrew/merged.
 g mh_he.json "Izhbitz/Mei%20HaShiloach/Hebrew/merged.json"
 g to_he.json "Chabad/Torah%20Ohr/Hebrew/merged.json"
 g pt_he.json "R%27%20Tzadok%20HaKohen/Peri%20Tzadik/Hebrew/merged.json"
+# The divrei Torah, in English (and the Baal Shem Tov in Hebrew)
+g bt_he.json "Other%20Chasidut%20Works/Ba%27al%20Shem%20Tov/Hebrew/merged.json"
+g bt_en.json "Other%20Chasidut%20Works/Ba%27al%20Shem%20Tov/English/Baal%20Shem%20Tov%3B%20mystical%20teachings%20on%20the%20weekly%20Torah%20portion%3B%20by%20Rabbi%20Eliezer%20Shore.%202012.json"
+g by_en.json "Other%20Chasidut%20Works/Bnei%20Yissaschar/English/Sefaria%20Community%20Translation.json"
+g pt_en.json "R%27%20Tzadok%20HaKohen/Peri%20Tzadik/English/Sefaria%20Community%20Translation.json"
+g ne_en.json "Early%20Works/Noam%20Elimelekh/English/Sefaria%20Community%20Translation.json"
+g se_enc.json "Other%20Chasidut%20Works/Sefat%20Emet/English/Sefaria%20Community%20Translation.json"
 # Verses for the bedtime reads
 g ps_he.json "../Tanakh/Writings/Psalms/Hebrew/merged.json"
 g pr_he.json "../Tanakh/Writings/Proverbs/Hebrew/merged.json"
