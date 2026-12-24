@@ -75,3 +75,6 @@ Never write our own dvar Torah and never type the text by hand. build.py copies 
 - Living and recent mashpiim are under copyright: at most a short credited quote with a link, unless they give permission for the full text.
 - Read Hebrew and English side by side first. Choose passages where they match, and rows that cover the same words. Vary the authors through the week, and do not repeat a passage.
 - Light notes in regular type still go inside the text: content/notes, `@ DATE parsha`, `row number | words | explanation`, two to five a day. The sources list is filled in by itself; add lines in content/sources only for extra sources used in the notes.
+
+## Progress tracker (Rafi, 24 Dec 2026: "Add a progress tracker for Likutei Moharan and Tanya")
+js/progress.js. Learned portions are day numbers (0 = 24 December 2026) kept in the reader's browser (localStorage `dc-done`), never on a server. A `#progress=<Likutei Moharan>_<Tanya>` link carries a copy to another device and adds to what is there. Changing the start date or the split of the portions would shift people's marks, so convert them if that ever happens. build.py writes texts/toc.json (the names for the overview). The weekly update needs no extra step for it.

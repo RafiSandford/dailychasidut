@@ -49,6 +49,11 @@ for key,name,kind in P:
     for half,(x,y) in enumerate(((0,k),(k,n))):
       ta.append({'ref':f'Tanya, {name}, {nm}','half':half+1,'he':[fix(z,1) for z in a[x:y]],'en':[fix(z) for z in b[x:y]]})
 json.dump(LD,open(OUT+'texts/lm-days.json','w'),separators=(',',':'))
+# The names of all Torahs and chapters, for the progress tracker
+toc={'lm':[[f'Part {p}',sum(a['ref'].startswith(f'Likutei Moharan {p}:') for a in lm)] for p in('I','II')],'tanya':[]}
+for t in ta[::2]:
+  _,name,x=t['ref'].split(', ',2);toc['tanya'].append([name,x.split()[-1] if x[-1].isdigit() else 'Introduction'])
+json.dump(toc,open(OUT+'texts/toc.json','w'),separators=(',',':'))
 print(len(lm),'torahs in',len(LD),'days,',len(ta),'tanya days')
 for nm,arr in(('lm',lm),('tanya',ta)):
   for i in range(0,len(arr),25):
@@ -189,6 +194,6 @@ batches=sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT+'sheets/20*.json'
 json.dump(batches,open(OUT+'sheets/index.json','w'))
 # ---- stamp the page with a version, so that browsers never mix old and new files
 import hashlib
-v=hashlib.sha256(b''.join(open(OUT+f,'rb').read() for f in ('css/site.css','js/pdf.js','js/app.js'))).hexdigest()[:10]
+v=hashlib.sha256(b''.join(open(OUT+f,'rb').read() for f in ('css/site.css','js/pdf.js','js/progress.js','js/app.js'))).hexdigest()[:10]
 page=re.sub(r'\?v=\w+','?v='+v,open(OUT+'index.html').read());open(OUT+'index.html','w').write(page)
 print('bad',bad)

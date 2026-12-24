@@ -77,8 +77,8 @@ function sourceList(x) {
 }
 const sourcesHTML = x => { const l = sourceList(x); return `<section class="src"><h3>Sources</h3><ul>${l.items.map(r => `<li><b>${esc(r[0])}</b>: ${esc(r[1])}</li>`).join('')}</ul>${l.more ? `<p>${esc(l.more)}</p>` : ''}<p>${esc(l.own)}</p></section>`; };
 function sheetHTML(x) {
-  const s = x.s, text = x.secs;
-  let h = '';
+  const s = x.s, text = x.secs, track = progress.has(x.k);
+  let h = track ? '<section id="progress" class="progress" aria-label="Your progress"></section>' : '';
   if (s && x.k === 'sleep') return `<article class="sleep"><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
     ${s.body.map(b => `<p>${esc(b.p)}</p>`).join('')}
     <p class="hush">${esc(s.p)}</p>
@@ -99,10 +99,12 @@ function sheetHTML(x) {
     (t.no ? `<p class="sec">Section ${t.no}</p>` : '') +
     Array.from({length: Math.max(t.he.length, t.en.length)}, (_, j) =>
       `<div class="row"><p lang="he" dir="rtl">${esc(t.he[j])}</p><p>${t.runs?.[j] ? wovenHTML(t.runs[j]) : esc(t.en[j])}</p></div>`).join('')).join('')}</section>`;
+  if (track) h += '<div id="finish" class="finish"></div>';
   if (s) h += sourcesHTML(x);
   return h;
 }
 
+const progress = makeProgress({START, plus, dayNo, long, iso, esc, load, open: d => { go(d); scrollTo(0, 0); }});
 async function draw() {
   const me = ++turn, d = cal[day];
   $('hdate').textContent = d[1];
@@ -116,6 +118,7 @@ async function draw() {
   $('shelf').innerHTML = data.sheets.map(x => `<button type="button" class="book" id="book-${x.k}" data-k="${x.k}" style="--c:${COLORS[x.k]}" aria-current="${x === cur}" aria-label="${esc(x.en + ', ' + x.sub)}"><span><b lang="he">${esc(x.he)}</b><small>${esc(x.sub)}</small></span></button>`).join('');
   document.body.classList.toggle('night', cur.k === 'sleep');
   $('main').innerHTML = sheetHTML(cur);
+  progress.show(cur.k, day);
 }
 const go = d => { day = d < START ? START : d > last ? last : d; draw(); };
 $('prev').onclick = () => go(plus(day, -1));
@@ -123,7 +126,7 @@ $('next').onclick = () => go(plus(day, 1));
 $('today').onclick = () => go(iso(new Date()));
 $('pick').onchange = e => e.target.value && go(e.target.value);
 $('shelf').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; tab = b.dataset.k; if (location.hash.slice(1) === slug(tab)) draw(); else location.hash = slug(tab); };
-addEventListener('hashchange', () => { const k = HASH[location.hash.slice(1)]; if (k) { tab = k; draw(); } });
+addEventListener('hashchange', () => { if (progress.receive()) { tab = 'lm'; draw(); return; } const k = HASH[location.hash.slice(1)]; if (k) { tab = k; draw(); } });
 $('main').onclick = e => { if (e.target.closest('[data-jump]')) { e.preventDefault(); $('text').scrollIntoView(); } };
 
 for (const id of ['range', 'which', 'full']) {
@@ -170,6 +173,7 @@ async function freshen() {
     if (live && live !== mine && sessionStorage.getItem('dc-v') !== live) { sessionStorage.setItem('dc-v', live); location.reload(); }
   } catch { /* offline: keep what is open */ }
 }
+progress.receive();
 freshen();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
 load('calendar.json').then(c => { cal = c; last = Object.keys(c).pop(); $('pick').min = START; $('pick').max = last; go(iso(new Date())); })
