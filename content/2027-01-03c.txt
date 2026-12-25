@@ -1,0 +1,104 @@
+@ 2027-01-03 parsha
+T: First awe, then a soft voice
+I: Why does the first verse use two names of Hashem and two words for speaking? On Shemot 6:2.
+M: NE
+R: Va'era, on Shemot 6:2
+C: Sefer Shemot/Vaera/0/0
+C: Sefer Shemot/Vaera/0/1
+C: Sefer Shemot/Vaera/0/2
+C: Sefer Shemot/Vaera/0/3
+
+@ 2027-01-04 parsha
+T: When we can no longer bear it
+I: The redemption begins when a person stops putting up with the bad. On Shemot 6:6.
+M: SE
+R: Va'era, on Shemot 6:6
+C: Exodus/Vaera/0/3
+
+@ 2027-01-05 parsha
+T: "And you will know"
+I: Everything that happens in a life is a way to know Hashem. On Shemot 6:7.
+M: BT
+R: Va'era, on Shemot 6:7
+C: Vaera/2/0
+C: Vaera/2/1
+
+@ 2027-01-06 parsha
+T: Leaving Egypt every day
+I: Why do we mention the Exodus every single day, and even when life is good? On Shemot 6:7.
+M: SE
+R: Va'era, on Shemot 6:7
+C: Exodus/Vaera/0/2
+
+@ 2027-01-07 parsha
+T: The One who said "enough"
+I: Why did Hashem appear to the Avot with the name Shakai? On Shemot 6:3.
+M: NE
+R: Va'era, on Shemot 6:3
+C: Sefer Shemot/Vaera/2/0
+C: Sefer Shemot/Vaera/2/1
+
+@ 2027-01-08 parsha
+T: One small word that Pharaoh ignored
+I: "He did not pay attention even to this." What was "this"? On Shemot 7:23.
+M: KL
+R: Va'era, on Shemot 7:23
+C: Exodus/Vaera/17
+
+@ 2027-01-09 parsha
+T: The blow that heals
+I: Three short teachings, on Hashem's name and on the plagues as healing for Israel. On Shemot 6:3 and 7:14 to 8:11.
+M: BT
+R: Va'era
+C: Vaera/1/0
+C: Vaera/5/0
+C: Vaera/6/0
+
+@ 2027-01-03 fest
+T: The whole tree is in the seed
+I: Before there are branches and fruit, everything is already there, hidden.
+M: BT
+R: Noach, Amud HaTefillah (the pillar of prayer) 144, part of the teaching
+C: Noach/144/0 | דרך משל, שנוטעין | כן הוא כאן | Noach/144/0 | For example, a person plants a seed | The same applies here.
+
+@ 2027-01-04 fest
+T: The date palm and the cedar
+I: Two kinds of righteous people are like two kinds of trees. Only one of them gives fruit.
+M: BT
+R: Bamidbar, on Tehillim 92:13
+C: Bamidbar/2/0
+
+@ 2027-01-05 fest
+T: Rest under the tree
+I: Avraham's invitation to his guests becomes a teaching about eating, and about the Tree of Life.
+M: NE
+R: Chayei Sarah, on Bereishit 18:4 and 3:22
+C: Sefer Bereshit/Chayye Sara/2/2
+
+@ 2027-01-06 fest
+T: Why you like what you like
+I: In every food and every object there is a spark, and some of them are waiting just for you.
+M: BT
+R: Vayechi
+C: Vayechi/4/0
+
+@ 2027-01-07 fest
+T: "How lovely is this tree"
+I: A puzzling Mishnah about someone who stops learning to admire a tree. Which tree does he mean?
+M: BT
+R: Shoftim, on Devarim 18:13 and Avot 3:7
+C: Shoftim/11/0
+
+@ 2027-01-08 fest
+T: What we are really hungry for
+I: A person thinks that he wants the fruit. Something inside the fruit wants to come home.
+M: BT
+R: Eikev, on Tehillim 107:5, the opening part
+C: Eikev/1/5 | * | ואמר נפשם בהם תתעטף | Eikev/1/5 | * | And it says: “His soul is enwrapped
+
+@ 2027-01-09 fest
+T: A thought to take to the table
+I: Today is 1 Shevat. Here is a short intention for eating, from the list that Rabbi Elimelech wrote for daily life.
+M: NE
+R: Tzetel Katan 15 (14 in the English edition), the opening part
+C: Introduction/The Tzetel Katan/14 | * | ועל ידי האכילה והטחינה | Introduction/The Tzetel Katan/14 | * | And through eating, and grinding
