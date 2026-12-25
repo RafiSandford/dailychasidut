@@ -86,8 +86,4 @@ Never write our own dvar Torah and never type the text by hand. build.py copies 
 ## Progress tracker (Rafi, 24 Dec 2026: "Add a progress tracker for Likutei Moharan and Tanya")
 js/progress.js. Learned portions are day numbers (0 = 24 December 2026) kept in the reader's browser (localStorage `dc-done`), never on a server. A `#progress=<Likutei Moharan>_<Tanya>` link carries a copy to another device and adds to what is there. Changing the start date or the split of the portions would shift people's marks, so convert them if that ever happens. build.py writes texts/toc.json (the names for the overview). The weekly update needs no extra step for it.
 
-## Login (Rafi, 25 Dec 2026: "Make a login section (with remember me) to save progress")
-- js/account.js, on the public site only (never in the private artifact). It uses Rafi's own Google Firebase project (free plan) over REST: Authentication with email and password, and Firestore, one document `progress/<uid>` with `lm`, `tanya` and `at`. The login stays hidden until `FIREBASE` at the top of js/account.js holds `key` and `project`. Both are public identifiers, not secrets. Never put a password or a service account key in the repository.
-- The rules that Rafi pastes in the console are in tools/firestore.rules. Each account can only open its own document.
-- "Remember me" keeps the session in localStorage `dc-account`, otherwise it is in sessionStorage. `dc-base` is the last state agreed with the account; merging uses it so that taking a mark off also reaches the other devices. The site works without logging in.
-- Test: `npm i firebase-tools@14`, start the auth (9099) and firestore (8080) emulators with project `demo-dc` and those rules, then `node tools/account.test.cjs` (27 checks).
+There is no login. One was built on 25 Dec 2026 and taken out the same day because Rafi wrote "Scrap all of this". Do not add it again unless Rafi asks. The code is in commit f442c3c.

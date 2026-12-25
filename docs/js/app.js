@@ -166,7 +166,7 @@ $('pdf').onsubmit = async e => {
 /* Returning visitors: when a newer version of the site is online, open it without anyone clearing a cache.
    build.py writes the version into index.html. */
 async function freshen() {
-  if (window.claude || $('account').open) return;
+  if (window.claude) return;
   try {
     const mine = document.querySelector('script[src*="app.js"]').getAttribute('src').split('?v=')[1];
     const live = (await (await fetch(location.pathname, {cache:'reload'})).text()).match(/app\.js\?v=(\w+)/)?.[1];
@@ -174,7 +174,6 @@ async function freshen() {
   } catch { /* offline: keep what is open */ }
 }
 progress.receive();
-makeAccount(progress, esc);
 freshen();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) freshen(); });
 load('calendar.json').then(c => { cal = c; last = Object.keys(c).pop(); $('pick').min = START; $('pick').max = last; go(iso(new Date())); })

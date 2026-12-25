@@ -194,6 +194,6 @@ batches=sorted(os.path.basename(f)[:-5] for f in glob.glob(OUT+'sheets/20*.json'
 json.dump(batches,open(OUT+'sheets/index.json','w'))
 # ---- stamp the page with a version, so that browsers never mix old and new files
 import hashlib
-v=hashlib.sha256(b''.join(open(OUT+f,'rb').read() for f in ('css/site.css','js/pdf.js','js/progress.js','js/account.js','js/app.js'))).hexdigest()[:10]
+v=hashlib.sha256(b''.join(open(OUT+f,'rb').read() for f in ('css/site.css','js/pdf.js','js/progress.js','js/app.js'))).hexdigest()[:10]
 page=re.sub(r'\?v=\w+','?v='+v,open(OUT+'index.html').read());open(OUT+'index.html','w').write(page)
 print('bad',bad)
