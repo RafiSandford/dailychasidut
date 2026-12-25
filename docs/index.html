@@ -7,13 +7,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400&display=swap">
-<link rel="stylesheet" href="css/site.css?v=eeda360fb7">
+<link rel="stylesheet" href="css/site.css?v=b3f78a54db">
 </head>
 <body>
 <header class="wall">
   <div class="top">
     <div class="date">
-      <h1>Daily Chasidus</h1>
+      <div class="name"><h1>Daily Chasidus</h1><button id="login" type="button" hidden>Log in</button></div>
       <p id="hdate" class="hd" lang="he" dir="rtl"></p>
       <p id="gdate"></p>
       <nav class="days" aria-label="Choose a day">
@@ -51,6 +51,8 @@
 
 <main id="main"><p class="note">Opening today's learning…</p></main>
 
+<dialog id="account" class="account" aria-label="Login"></dialog>
+
 <footer>
   <div>
     <p>The schedule began on 24 December 2026 and follows the parsha as read in Israel. These sheets contain words of Torah, so please treat them with care. Print before Shabbat or Yom Tov.</p>
@@ -58,8 +60,9 @@
     <p>Hebrew texts are from <a href="https://www.sefaria.org">Sefaria</a>. Likutei Moharan in English is translated by Moshe Mykoff, Breslov Research Institute. Tanya in English is from Kehot Publication Society. Both translations are used under CC BY-NC, for non-commercial learning, with footnotes removed. In the divrei Torah, Kedushat Levi is translated by Rabbi Eliyahu Munk (CC BY) and the Baal Shem Tov by Rabbi Eliezer Shore (CC BY-NC, footnotes removed). The other sefarim are in Sefaria community translations (CC0).</p>
   </div>
 </footer>
-<script src="js/pdf.js?v=eeda360fb7"></script>
-<script src="js/progress.js?v=eeda360fb7"></script>
-<script src="js/app.js?v=eeda360fb7"></script>
+<script src="js/pdf.js?v=b3f78a54db"></script>
+<script src="js/progress.js?v=b3f78a54db"></script>
+<script src="js/account.js?v=b3f78a54db"></script>
+<script src="js/app.js?v=b3f78a54db"></script>
 </body>
 </html>

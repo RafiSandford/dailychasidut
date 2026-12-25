@@ -1,10 +1,12 @@
 /* Progress in Likutei Moharan and Tanya. What was learned is a set of day numbers (0 = the first day of the
-   schedule) for each sefer, kept in this browser only. A link carries a copy to another device. */
+   schedule) for each sefer, kept in this browser, and in the reader's account when they are logged in (account.js).
+   A link carries a copy to another device. */
 function makeProgress({START, plus, dayNo, long, iso, esc, load, open}) {
   const KEY = 'dc-done', SITE = 'https://rafisandford.github.io/dailychasidut/docs/';
   const NAME = {lm:'Likutei Moharan', tanya:'Tanya'}, UNIT = {lm:'Torahs', tanya:'chapters'};
   const has = k => k === 'lm' || k === 'tanya';
-  let done = {lm:new Set(), tanya:new Set()}, saves = true, toc, plan, cur = null, undo = null, said = '', wide = false;
+  let done = {lm:new Set(), tanya:new Set()}, saves = true, toc, plan, cur = null, undo = null, said = '', wide = false, place = '';
+  const api = {onchange: null, login: null};
 
   const read = () => {
     try { const o = JSON.parse(localStorage.getItem(KEY) || '{}'); done = {lm:new Set(o.lm || []), tanya:new Set(o.tanya || [])}; }
@@ -13,6 +15,7 @@ function makeProgress({START, plus, dayNo, long, iso, esc, load, open}) {
   const write = () => {
     try { localStorage.setItem(KEY, JSON.stringify({lm:[...done.lm].sort((a, b) => a - b), tanya:[...done.tanya].sort((a, b) => a - b)})); navigator.storage?.persist?.().catch(() => {}); }
     catch { saves = false; }
+    api.onchange?.();
   };
   /* [0,1,2,5] <-> "0-2.5" */
   const pack = set => { const out = []; for (const n of [...set].sort((a, b) => a - b)) { const l = out.at(-1); if (l && l[1] === n - 1) l[1] = n; else out.push([n, n]); } return out.map(([a, b]) => a === b ? a : `${a}-${b}`).join('.'); };
@@ -53,6 +56,7 @@ function makeProgress({START, plus, dayNo, long, iso, esc, load, open}) {
       ${s.missed.length && s.count ? `<p class="behind">${s.missed.length === 1 ? 'One earlier portion is' : `${s.missed.length} earlier portions are`} not marked yet. <button type="button" class="plain" data-go="${s.missed[0]}">Go to ${s.missed.length === 1 ? 'it' : 'the first one'}</button></p>` : ''}
       ${saves ? '' : `<p class="behind">This view cannot save your progress. Use <a href="${SITE}">the website</a> to keep it.</p>`}
       <p class="said" role="status">${esc(said)}${undo ? ' <button type="button" class="plain" data-do="undo">Undo</button>' : ''}</p>
+      ${place ? `<p class="place">${esc(place)}</p>` : api.login ? '<p class="place"><button type="button" class="plain" data-do="login">Log in</button> to save your progress and have it on all your devices.</p>' : ''}
       <details${wide ? ' open' : ''}><summary>See all ${UNIT[s.k]}</summary>${wide ? all(s) : ''}</details>`;
   };
   const all = s => {
@@ -64,7 +68,7 @@ function makeProgress({START, plus, dayNo, long, iso, esc, load, open}) {
     }
     const open = Array.from({length: s.n - s.base + 1}, (_, i) => s.base + i).filter(i => !s.set.has(i)).length;
     return h + `</div><div class="pmore">${open > 1 ? `<p><button type="button" class="plain" data-do="upto">Mark everything up to ${esc(long(cur.date).replace(/^\w+, /, ''))} as learned</button></p>` : ''}
-      <p>Your progress is saved in this browser only. To keep a copy, or to continue on another device, <button type="button" class="plain" data-do="copy">share your progress link</button> and open it there.</p></div>`;
+      <p>${place ? 'To give a copy to someone else,' : 'Your progress is saved in this browser only. To keep a copy, or to continue on another device,'} <button type="button" class="plain" data-do="copy">share your progress link</button>${place ? '' : ' and open it there'}.</p></div>`;
   };
   const refresh = () => {
     if (!toc) return;
@@ -81,6 +85,7 @@ function makeProgress({START, plus, dayNo, long, iso, esc, load, open}) {
     mark: s => { undo = null; said = ''; s.on ? s.set.delete(s.n) : s.set.add(s.n); write(); },
     upto: s => { undo = [s.k, new Set(s.set)]; const b = s.set.size; for (let i = s.base; i <= s.n; i++) s.set.add(i); said = `${s.set.size - b} portions were marked.`; write(); },
     undo: () => { done[undo[0]] = undo[1]; undo = null; said = 'Undone.'; write(); },
+    login: () => { api.login(); },
     copy: async () => {
       undo = null; const url = link();
       if (navigator.share) { try { await navigator.share({title: 'My Daily Chasidus progress', url}); said = ''; return; } catch (e) { if (e.name === 'AbortError') return; } }
@@ -94,12 +99,16 @@ function makeProgress({START, plus, dayNo, long, iso, esc, load, open}) {
   });
   main.addEventListener('toggle', e => { if (e.target.closest('#progress') && e.target.open !== wide) { wide = e.target.open; refresh(); } }, true);
   addEventListener('storage', e => { if (e.key === KEY) { read(); refresh(); } });
-  return {
-    receive, has,
+  return Object.assign(api, {
+    receive, has, pack, unpack: t => new Set(unpack(t)),
+    /* For account.js: the marks as they are now, marks that came from the account, and what to say about saving. */
+    get: () => { read(); return {lm: new Set(done.lm), tanya: new Set(done.tanya)}; },
+    set(o) { const f = api.onchange; api.onchange = null; done = {lm: new Set(o.lm), tanya: new Set(o.tanya)}; undo = null; write(); api.onchange = f; refresh(); },
+    where(t) { if (t !== place) { place = t; refresh(); } },
     /* Called after a sheet is drawn. */
     async show(k, date) {
       if (cur && (cur.date !== date || cur.k !== k)) { said = ''; undo = null; }
       cur = {k, date}; if (!toc) [toc, plan] = await Promise.all([load('texts/toc.json'), load('texts/lm-days.json')]);
       refresh();
-    }};
+    }});
 }
