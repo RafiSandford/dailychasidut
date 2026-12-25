@@ -76,5 +76,12 @@ Never write our own dvar Torah and never type the text by hand. build.py copies 
 - Read Hebrew and English side by side first. Choose passages where they match, and rows that cover the same words. Vary the authors through the week, and do not repeat a passage.
 - Light notes in regular type still go inside the text: content/notes, `@ DATE parsha`, `row number | words | explanation`, two to five a day. The sources list is filled in by itself; add lines in content/sources only for extra sources used in the notes.
 
+## Writing ahead (Rafi, 25 Dec 2026: "Keep adding the future dates", "Keep making until the end of Likutei Moharan for now")
+- Likutei Moharan is written ahead, in date order, until the end of the sefer. Its last half is on 6 January 2029 (day 744). The other sections are added one week at a time.
+- **To see where the work stands**, look at the last `@ DATE lm` block in `content/`. That is the only record to trust. The next date to write is the day after it.
+- One batch is one Sunday-to-Shabbat week. A batch may hold only `lm` at first; the other sections of that week join it later under the same prefix, for example `content/2027-01-10b.txt`. Files: explanations `content/<sunday>a.txt`, woven notes `content/notes/<sunday>l.txt`, sources `content/sources/<sunday>.txt` (add to this file, do not replace it).
+- `tools/lm.py DATE...` prints the English of those days with paragraph numbers, `tools/ta.py FROM TO` prints Tanya halves by day number, `node tools/t.cjs FIRST-DATE 7 [books]` checks the pages for overflow and makes two PDFs in /tmp. They read /root/work/site. `site/sheets/index.json` in /root/work has to list every batch before the test.
+- Same depth and rules for every half: about 600 words of explanation, woven notes all through the text, checked sources. Never thin them out in order to go faster.
+
 ## Progress tracker (Rafi, 24 Dec 2026: "Add a progress tracker for Likutei Moharan and Tanya")
 js/progress.js. Learned portions are day numbers (0 = 24 December 2026) kept in the reader's browser (localStorage `dc-done`), never on a server. A `#progress=<Likutei Moharan>_<Tanya>` link carries a copy to another device and adds to what is there. Changing the start date or the split of the portions would shift people's marks, so convert them if that ever happens. build.py writes texts/toc.json (the names for the overview). The weekly update needs no extra step for it.
