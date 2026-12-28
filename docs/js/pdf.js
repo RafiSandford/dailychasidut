@@ -70,10 +70,10 @@ async function makePDF(days, full, progress) {
   };
 
   for (const d of days) for (const x of d.sheets) {
-    head = `Daily Chasidus  ·  ${d.long}, ${d.heb}`;
+    head = `Daily Chasidus  ·  ${d.day}  ·  ${d.long}, ${d.heb}`;
     await page();
     const s = x.s;
-    y += 3; put(x.he, W - M, y + 6, {size: 20, he: 1, weight: 700, color: wine}); put(x.ref, M, y + 5.5, {size: 11, weight: 600, color: wine}); y += 11;
+    y += 3; put(x.he, W - M, y + 6, {size: 20, he: 1, weight: 700, color: wine}); put(`${d.day}  ·  ${x.ref}`, M, y + 5.5, {size: 11, weight: 600, color: wine}); y += 11;
     if (s && x.k === 'sleep') {
       await para(s.t, {size: 23, weight: 700, face: HE, lead: 1.12}, M, W - 2 * M, 2.5);
       await para(s.i, {size: 12, italic: 1}, M, W - 2 * M, 5);

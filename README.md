@@ -87,3 +87,6 @@ Never write our own dvar Torah and never type the text by hand. build.py copies 
 js/progress.js. Learned portions are day numbers (0 = 24 December 2026) kept in the reader's browser (localStorage `dc-done`), never on a server. A `#progress=<Likutei Moharan>_<Tanya>` link carries a copy to another device and adds to what is there. Changing the start date or the split of the portions would shift people's marks, so convert them if that ever happens. build.py writes texts/toc.json (the names for the overview). The weekly update needs no extra step for it.
 
 There is no login. One was built on 25 Dec 2026 and taken out the same day because Rafi wrote "Scrap all of this". Do not add it again unless Rafi asks. The code is in commit f442c3c.
+
+## Day of the program (Rafi, 28 Dec 2026: "Add on each sheet and on the site what day of the program it is")
+24 December 2026 is Day 1. The number is worked out from the date (`dayName` in js/app.js) and shown in the header, on the line above every sheet title, and at the top of every PDF page. New sheets need nothing extra.

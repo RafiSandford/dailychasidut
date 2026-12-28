@@ -8,6 +8,7 @@ const D = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const plus = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return iso(d); };
 const dayNo = s => Math.round((D(s) - D(START)) / 864e5);
+const dayName = s => `Day ${dayNo(s) + 1}`; // the day of the program: 24 December 2026 is Day 1
 const long = s => D(s).toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
 const cache = {};
 const load = u => cache[u] ??= fetch(u, {cache:'no-cache'}).then(r => { if (!r.ok) throw Error(u); return r.json(); }).catch(e => { delete cache[u]; throw e; });
@@ -38,7 +39,7 @@ async function dayData(date) {
   const secs = lm.he.map((h, i) => ({no: i + 1, at: h.map((_, j) => j + 1).filter(j => today(i + 1, j))})).filter(t => t.at.length)
     .map(t => ({...t, he: t.at.map(j => lm.he[t.no - 1][j - 1]), en: t.at.map(j => (lm.en[t.no - 1] || [])[j - 1] || '')}));
   const part = ['', ', first half', ', second half'][half];
-  const out = {date, sourceList, long: long(date), heb: c[0], hebHe: c[1], sheets: [
+  const out = {date, sourceList, day: dayName(date), long: long(date), heb: c[0], hebHe: c[1], sheets: [
     {k:'lm', he:'ליקוטי מוהר״ן', en:'Likutei Moharan', sub:'Torah ' + lm.ref.split(' ').pop() + (half ? ', part ' + half : ''), ref:lm.ref + part, src:lm.ref,
      s:s.lm, secs, credit:'English: Moshe Mykoff, Breslov Research Institute (CC BY-NC), via Sefaria'},
     {k:'tanya', he:'תניא', en:'Tanya', sub:ta.ref.split(', ').slice(1).join(', ').replace('Likutei Amarim, ', '') + ', part ' + ta.half,
@@ -79,20 +80,20 @@ const sourcesHTML = x => { const l = sourceList(x); return `<section class="src"
 function sheetHTML(x) {
   const s = x.s, text = x.secs, track = progress.has(x.k);
   let h = track ? '<section id="progress" class="progress" aria-label="Your progress"></section>' : '';
-  if (s && x.k === 'sleep') return `<article class="sleep"><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
+  if (s && x.k === 'sleep') return `<article class="sleep"><p class="ref">${esc(dayName(day))} · ${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
     ${s.body.map(b => `<p>${esc(b.p)}</p>`).join('')}
     <p class="hush">${esc(s.p)}</p>
     <blockquote><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(s.v)}</cite></blockquote>
     ${sourcesHTML(x)}</article>`;
-  if (s?.a) h += `<div class="lead torah"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="by">${esc(s.a[0])}</p><p class="from">${esc(s.a[3])}, ${esc(s.a[6])}</p><p class="idea">${esc(s.i)}</p></article>
+  if (s?.a) h += `<div class="lead torah"><article><p class="ref">${esc(dayName(day))} · ${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="by">${esc(s.a[0])}</p><p class="from">${esc(s.a[3])}, ${esc(s.a[6])}</p><p class="idea">${esc(s.i)}</p></article>
     <aside><div class="q"><p lang="he" dir="rtl">${esc(s.a[1])}<br>${esc(s.a[4])}</p><p>${esc(s.a[2])}</p></div></aside></div>`;
-  else if (s) h += `<div class="lead"><article><p class="ref">${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
+  else if (s) h += `<div class="lead"><article><p class="ref">${esc(dayName(day))} · ${esc(x.ref)}</p><h2>${esc(s.t)}</h2><p class="idea">${esc(s.i)}</p>
     ${text ? `<a class="jump" href="#text" data-jump>${s.n ? 'Read the text with explanations inside' : 'Go to the full text in Hebrew and English'}</a>` : ''}
     ${s.body.map(b => b.h ? `<h3>${esc(b.h)}</h3>` : `<p>${esc(b.p)}</p>`).join('')}</article>
     <aside><blockquote class="q"><p lang="he" dir="rtl">${esc(s.q)}</p><p>${esc(s.e)}</p><cite>${esc(x.k === 'ns' ? s.v : s.s || x.src)}</cite></blockquote>
     <div class="do"><h3>To do today</h3><p>${esc(s.p)}</p></div>
     ${s.w ? `<div><h3>Words to know</h3><dl>${s.w.map(w => `<dt>${esc(w[0])}</dt><dd>${esc(w[1])}</dd>`).join('')}</dl></div>` : ''}</aside></div>`;
-  else h += `<article><p class="ref">${esc(x.en)}</p><h2>${esc(x.ref)}</h2><p class="note">${text
+  else h += `<article><p class="ref">${esc(dayName(day))} · ${esc(x.en)}</p><h2>${esc(x.ref)}</h2><p class="note">${text
     ? 'The explanation for this day has not been written yet. New explanations are added a week at a time. The full text is ready below.'
     : 'The teaching for this day has not been written yet. New teachings are added a week at a time.'}</p></article>`;
   if (text) h += `<section class="text${s?.n ? ' woven' : ''}" id="text"><h3>${esc(s?.a ? 'The dvar Torah, word for word' : x.ref)}</h3><p>${s?.n ? 'The text is in bold. The explanations between its lines are in regular type, and were added for this site. ' : ''}${esc(x.credit)}</p>${text.map(t =>
@@ -107,6 +108,7 @@ function sheetHTML(x) {
 const progress = makeProgress({START, plus, dayNo, long, iso, esc, load, open: d => { go(d); scrollTo(0, 0); }});
 async function draw() {
   const me = ++turn, d = cal[day];
+  $('dayno').textContent = dayName(day);
   $('hdate').textContent = d[1];
   $('gdate').textContent = `${long(day)}, ${d[0]}`;
   $('pick').value = day; $('prev').disabled = day <= START; $('next').disabled = day >= last;
